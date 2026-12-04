@@ -21,25 +21,31 @@ Our goal is to make advanced technology accessible, practical, and impactful.
 
 To empower businesses and individuals through intelligent technology, AI-driven innovation, and high-quality digital solutions.
 
----
-
-💡 Our Services
+🎯 Our Services
 
 We provide a range of technology and digital development services:
 
-#| Service| Description
-01| 🌐 Full-Stack Web Development| Modern, responsive, and scalable websites and web applications.
-02| 🤖 AI-Powered Applications| Intelligent applications built with modern AI technologies.
-03| 🧠 AI Agents & Automation| Intelligent agents and automated workflows for business operations.
-04| ⚙️ Custom Software Development| Tailored software solutions designed to meet specific business requirements.
-05| 📱 Application Development| User-friendly and functional digital applications.
-06| 🔗 API Development & Integration| Connected applications and services built through reliable API integrations.
-07| 📊 Data-Driven Solutions| Meaningful insights derived from data.
-08| 🎨 UI/UX & Web Design| Attractive, accessible, and user-friendly digital interfaces.
-09| 🚀 Digital Product Engineering| Innovative ideas transformed into functional digital products.
-10| 🔄 Business Process Automation| Improved efficiency through intelligent automation.
+⚔️ Service
 
----
+01| 🌐 Full-Stack Web Development| Modern, responsive, and scalable websites and web applications.
+
+02| 🤖 AI-Powered Applications| Intelligent applications built with modern AI technologies.
+
+03| 🧠 AI Agents & Automation| Intelligent agents and automated workflows for business operations.
+
+04| ⚙️ Custom Software Development| Tailored software solutions designed to meet specific business requirements.
+
+05| 📱 Application Development| User-friendly and functional digital applications.
+
+06| 🔗 API Development & Integration| Connected applications and services built through reliable API integrations.
+
+07| 📊 Data-Driven Solutions| Meaningful insights derived from data.
+
+08| 🎨 UI/UX & Web Design| Attractive, accessible, and user-friendly digital interfaces.
+
+09| 🚀 Digital Product Engineering| Innovative ideas transformed into functional digital products.
+
+10| 🔄 Business Process Automation| Improved efficiency through intelligent automation.
 
 🌟 Website Features
 
@@ -53,8 +59,6 @@ The official PLAYERS website establishes our digital presence and helps potentia
 - Modern visual elements and interactive components.
 - Optimized user experience.
 - Scalable architecture for future enhancements.
-
----
 
 🛠️ Technology & Development
 
@@ -75,8 +79,6 @@ Update this section with the exact technologies used in the current project.
 - Backend: Add your backend technology.
 - Database: Add your database.
 - Deployment: Cloudflare or your deployment platform.
-
----
 
 🚀 Getting Started
 
@@ -108,15 +110,11 @@ npm run dev
 
 Open the local URL displayed in your terminal.
 
----
-
 🌍 Official Website
 
 Visit the official PLAYERS website:
 
 🔗 
-
----
 
 📩 Connect With PLAYERS
 
@@ -131,8 +129,6 @@ Business & Project Enquiries:
 GitHub:
 Explore our repositories and development projects.
 
----
-
 🔮 Our Vision
 
 We believe the future belongs to those who combine creativity, technology, and innovation.
@@ -140,7 +136,6 @@ We believe the future belongs to those who combine creativity, technology, and i
 At PLAYERS, we aim to build intelligent digital products, develop practical AI solutions, empower startups, and contribute to the evolving technology ecosystem.
 
 Think Beyond. Build Smarter. Move Forward.
-
 
 <p align="center">
   <b>🚀 PLAYERS</b>
