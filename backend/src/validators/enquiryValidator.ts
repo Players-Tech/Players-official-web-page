@@ -8,6 +8,7 @@ export const createEnquirySchema = z.object({
   budget: z.string().trim().max(100).optional().default(''),
   timeline: z.string().trim().max(100).optional().default(''),
   description: z.string().trim().min(20).max(5000),
+  turnstileToken: z.string().trim().min(1).max(5000),
 });
 
 export type CreateEnquiryInput = z.infer<typeof createEnquirySchema>;

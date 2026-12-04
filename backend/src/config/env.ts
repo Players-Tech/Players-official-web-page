@@ -1,4 +1,20 @@
+import dotenv from 'dotenv';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+
+const configDirectory = path.dirname(fileURLToPath(import.meta.url));
+const backendDirectory = path.resolve(configDirectory, '../..');
+const rootDirectory = path.resolve(backendDirectory, '..');
+
+dotenv.config({ path: path.join(rootDirectory, '.env') });
+dotenv.config({ path: path.join(backendDirectory, '.env'), override: true });
+
+process.env.SUPABASE_URL ||= process.env.SUPABASE_URL;
+process.env.SUPABASE_SERVICE_ROLE_KEY ||= process.env.SUPABASE_SECRET_KEY;
+process.env.RESEND_FROM_EMAIL ||= process.env.EMAIL_FROM || 'PLAYERS <onboarding@resend.dev>';
+process.env.CONTACT_NOTIFICATION_EMAIL ||= process.env.EMAIL_TO;
+process.env.FRONTEND_ORIGIN ||= process.env.CORS_ORIGINS || process.env.Fontend_URL;
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),

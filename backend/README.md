@@ -17,3 +17,13 @@ The health endpoints are:
 - `GET /api/ready`
 
 Never commit `.env`, Supabase service-role keys, Resend keys, or Turnstile secrets.
+
+## Database setup
+
+Run `supabase/001_create_enquiries.sql` in the Supabase SQL Editor before submitting enquiries.
+
+Verify it locally:
+
+```bash
+npx tsx scripts/check-supabase.ts
+```

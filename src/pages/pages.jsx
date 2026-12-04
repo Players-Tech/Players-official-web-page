@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { Turnstile } from '@marsidev/react-turnstile';
 import {
   ArrowRight, ArrowUp, Bot, Brain, Briefcase, Building2, Check, CheckCircle2,
   ChevronRight, Code2, Compass, Copy, Cpu, Database, ExternalLink,
@@ -1004,6 +1005,9 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
   });
   const [errors, setErrors] = useState({});
   const [submittedPayload, setSubmittedPayload] = useState(null);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState('');
 
   useEffect(() => {
     if (preselectedService) {
@@ -1023,14 +1027,43 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
       nextErrors.description =
         'Please share at least 20 characters describing your project or goals.';
     }
+    if (!turnstileToken) {
+      nextErrors.turnstile = 'Please complete the security check.';
+    }
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmissionError('');
     if (!validate()) return;
-    setSubmittedPayload({ ...formData, timestamp: new Date().toISOString() });
+
+    setIsSubmitting(true);
+    try {
+      const apiUrl = import.meta.env.VITE_API_URL || '';
+      const response = await fetch(`${apiUrl}/api/enquiries`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...formData, turnstileToken }),
+      });
+
+      const result = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(result?.error?.message || 'Could not submit your enquiry. Please try again.');
+      }
+
+      setSubmittedPayload({
+        ...formData,
+        timestamp: result.data.submittedAt,
+        enquiryId: result.data.id,
+        emailNotification: result.data.emailNotification,
+      });
+    } catch (error) {
+      setSubmissionError(error instanceof Error ? error.message : 'Could not submit your enquiry. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const buildBriefText = (data) => {
@@ -1086,13 +1119,11 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
                   </div>
                   <div>
                     <h2 className="text-xl font-semibold text-white">
-                      Enquiry Validated &amp; Ready to Send
+                      Enquiry Submitted Successfully
                     </h2>
                     <p className="text-sm text-zinc-400 mt-1 leading-relaxed">
-                      Your project brief has passed frontend validation. Because this frontend
-                      deployment is not yet connected to a live backend API (e.g., Node.js /
-                      Express / Supabase / Resend / Cloudflare Turnstile), no data has been stored
-                      or transmitted automatically.
+                      Your project brief was validated and securely submitted to PLAYERS. Our team
+                      will use the submitted details to follow up on your request.
                     </p>
                   </div>
                 </div>
@@ -1278,15 +1309,31 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
                   )}
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-                  <p className="text-xs text-zinc-500">
-                    Structured for secure backend integration (Node.js / Supabase / Resend).
-                  </p>
+                <div className="space-y-3">
+                  {import.meta.env.VITE_TURNSTILE_SITE_KEY && (
+                    <Turnstile
+                      siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY}
+                      onSuccess={setTurnstileToken}
+                      onExpire={() => setTurnstileToken('')}
+                      onError={() => setTurnstileToken('')}
+                      theme="dark"
+                    />
+                  )}
+                  {errors.turnstile && <p className="text-xs text-rose-400">{errors.turnstile}</p>}
+                  {submissionError && (
+                    <p role="alert" className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">
+                      {submissionError}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-4 pt-2">
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 transition-colors"
+                    disabled={isSubmitting}
+                    className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 transition-colors"
                   >
-                    Prepare Project Enquiry
+                    {isSubmitting ? 'Submitting...' : 'Submit Project Enquiry'}
                     <Send className="w-4 h-4" />
                   </button>
                 </div>

@@ -12,6 +12,7 @@
     "backend:build": "npm run build --prefix backend"
   },
   "dependencies": {
+    "@marsidev/react-turnstile": "^1.6.4",
     "@vitejs/plugin-react": "latest",
     "lucide-react": "latest",
     "react": "latest",
