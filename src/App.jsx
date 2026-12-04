@@ -65,6 +65,10 @@ export default function App() {
       '/admin/login': 'Admin Login — PLAYERS',
     };
     document.title = pageTitles[location.pathname] || 'PLAYERS Technology';
+    document.querySelector('meta[name="robots"]')?.setAttribute(
+      'content',
+      location.pathname.startsWith('/admin') ? 'noindex, nofollow' : 'index, follow'
+    );
 
     const descriptions = {
       '/': 'PLAYERS builds AI applications, custom software, web platforms and intelligent business automation.',
@@ -80,6 +84,32 @@ export default function App() {
     document.querySelector('meta[property="og:description"]')?.setAttribute('content', description);
     document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', document.title);
     document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', description);
+
+    const publicUrl = import.meta.env.VITE_PUBLIC_SITE_URL;
+    if (publicUrl) {
+      const baseUrl = publicUrl.replace(/\/$/, '');
+      const canonicalUrl = `${baseUrl}${location.pathname === '/' ? '/' : location.pathname}`;
+      document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonicalUrl);
+      document.querySelector('meta[property="og:url"]')?.setAttribute('content', canonicalUrl);
+      document.querySelector('meta[name="twitter:url"]')?.setAttribute('content', canonicalUrl);
+    }
+
+    let jsonLd = document.querySelector('script[data-players-seo]');
+    if (!jsonLd) {
+      jsonLd = document.createElement('script');
+      jsonLd.type = 'application/ld+json';
+      jsonLd.setAttribute('data-players-seo', 'organization');
+      document.head.appendChild(jsonLd);
+    }
+    jsonLd.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'PLAYERS Technology',
+      email: COMPANY_INFO.email,
+      url: publicUrl || undefined,
+      description: COMPANY_INFO.description,
+      sameAs: Object.values(COMPANY_INFO.socials),
+    });
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [location.pathname]);
@@ -98,7 +128,7 @@ export default function App() {
       {!isAdminRoute && <Navbar currentPage={currentPage} onNavigate={handleNavigate} />}
 
       {isAdminRoute ? (
-        <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#050507] text-sm text-zinc-400">Loading...</div>}>
+        <Suspense fallback={<div role="status" aria-live="polite" className="min-h-screen flex items-center justify-center bg-[#050507] text-sm text-zinc-400">Loading...</div>}>
           <Routes>
             <Route path="/" element={<HomePage onNavigate={handleNavigate} onSelectProject={setSelectedProject} />} />
             <Route path="/about" element={<AboutPage onNavigate={handleNavigate} />} />
@@ -113,7 +143,7 @@ export default function App() {
         </Suspense>
       ) : (
         <main className="flex-1" id="main-content">
-          <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center text-sm text-zinc-400">Loading...</div>}>
+          <Suspense fallback={<div role="status" aria-live="polite" className="min-h-[60vh] flex items-center justify-center text-sm text-zinc-400">Loading...</div>}>
             <Routes>
               <Route path="/" element={<HomePage onNavigate={handleNavigate} onSelectProject={setSelectedProject} />} />
               <Route path="/about" element={<AboutPage onNavigate={handleNavigate} />} />

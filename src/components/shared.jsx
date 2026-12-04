@@ -412,6 +412,7 @@ export function Navbar({ currentPage, onNavigate }) {
                 <button
                   key={link.id}
                   onClick={() => handleNav(link.id)}
+                  aria-current={active ? 'page' : undefined}
                   className={`relative px-3.5 py-2 text-sm font-medium rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                     active ? 'text-white' : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                   }`}
@@ -458,6 +459,7 @@ export function Navbar({ currentPage, onNavigate }) {
               <button
                 key={link.id}
                 onClick={() => handleNav(link.id)}
+                aria-current={active ? 'page' : undefined}
                 className={`w-full text-left px-4 py-3 rounded-lg text-base font-medium transition-colors ${
                   active
                     ? 'bg-indigo-500/15 text-white border border-indigo-500/30'
