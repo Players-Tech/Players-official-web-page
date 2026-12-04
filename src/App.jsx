@@ -9,6 +9,8 @@ const ServicesPage = lazy(() => import('./pages/pages.jsx').then((module) => ({ 
 const SolutionsPage = lazy(() => import('./pages/pages.jsx').then((module) => ({ default: module.SolutionsPage })));
 const ProjectsPage = lazy(() => import('./pages/pages.jsx').then((module) => ({ default: module.ProjectsPage })));
 const ContactPage = lazy(() => import('./pages/pages.jsx').then((module) => ({ default: module.ContactPage })));
+const AdminLoginPage = lazy(() => import('./pages/AdminPage.jsx').then((module) => ({ default: module.AdminLoginPage })));
+const AdminDashboardPage = lazy(() => import('./pages/AdminPage.jsx').then((module) => ({ default: module.AdminDashboardPage })));
 
 export default function App() {
   const location = useLocation();
@@ -36,6 +38,8 @@ export default function App() {
       solutions: '/solutions',
       projects: '/projects',
       contact: '/contact',
+      admin: '/admin',
+      'admin-login': '/admin/login',
     };
 
     setPreselectedService(options.preselectedService || null);
@@ -57,6 +61,8 @@ export default function App() {
       '/solutions': 'Solutions — PLAYERS Technology',
       '/projects': 'Projects & Portfolio — PLAYERS Technology',
       '/contact': 'Contact — PLAYERS Technology',
+      '/admin': 'Enquiry Dashboard — PLAYERS',
+      '/admin/login': 'Admin Login — PLAYERS',
     };
     document.title = pageTitles[location.pathname] || 'PLAYERS Technology';
 
@@ -79,19 +85,20 @@ export default function App() {
   }, [location.pathname]);
 
   const currentPage = location.pathname === '/' ? 'home' : location.pathname.slice(1).split('/')[0];
+  const isAdminRoute = location.pathname.startsWith('/admin');
 
   return (
     <div className="min-h-screen bg-[#050507] text-white font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200 overflow-x-hidden flex flex-col">
-      <a
+      {!isAdminRoute && <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:left-4 focus:top-4 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-white focus:text-zinc-900"
       >
         Skip to main content
-      </a>
-      <Navbar currentPage={currentPage} onNavigate={handleNavigate} />
+      </a>}
+      {!isAdminRoute && <Navbar currentPage={currentPage} onNavigate={handleNavigate} />}
 
-      <main className="flex-1" id="main-content">
-        <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center text-sm text-zinc-400">Loading...</div>}>
+      {isAdminRoute ? (
+        <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#050507] text-sm text-zinc-400">Loading...</div>}>
           <Routes>
             <Route path="/" element={<HomePage onNavigate={handleNavigate} onSelectProject={setSelectedProject} />} />
             <Route path="/about" element={<AboutPage onNavigate={handleNavigate} />} />
@@ -99,12 +106,28 @@ export default function App() {
             <Route path="/solutions" element={<SolutionsPage onNavigate={handleNavigate} />} />
             <Route path="/projects" element={<ProjectsPage onSelectProject={setSelectedProject} />} />
             <Route path="/contact" element={<ContactPage preselectedService={preselectedService} onCopyEmail={handleCopyEmail} onShowToast={showToast} />} />
+            <Route path="/admin/login" element={<AdminLoginPage onNavigate={handleNavigate} />} />
+            <Route path="/admin" element={<AdminDashboardPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
-      </main>
+      ) : (
+        <main className="flex-1" id="main-content">
+          <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center text-sm text-zinc-400">Loading...</div>}>
+            <Routes>
+              <Route path="/" element={<HomePage onNavigate={handleNavigate} onSelectProject={setSelectedProject} />} />
+              <Route path="/about" element={<AboutPage onNavigate={handleNavigate} />} />
+              <Route path="/services" element={<ServicesPage onNavigate={handleNavigate} highlightServiceId={highlightServiceId || new URLSearchParams(location.search).get('highlight')} />} />
+              <Route path="/solutions" element={<SolutionsPage onNavigate={handleNavigate} />} />
+              <Route path="/projects" element={<ProjectsPage onSelectProject={setSelectedProject} />} />
+              <Route path="/contact" element={<ContactPage preselectedService={preselectedService} onCopyEmail={handleCopyEmail} onShowToast={showToast} />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
+        </main>
+      )}
 
-      <Footer onNavigate={handleNavigate} onCopyEmail={handleCopyEmail} />
+      {!isAdminRoute && <Footer onNavigate={handleNavigate} onCopyEmail={handleCopyEmail} />}
 
       <ProjectModal
         project={selectedProject}

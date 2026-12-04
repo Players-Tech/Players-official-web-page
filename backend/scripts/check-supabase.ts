@@ -23,6 +23,14 @@ const body = await response.text();
 console.log(`Supabase credentials: configured`);
 console.log(`Enquiries table check: ${response.status === 200 ? 'ready' : `not ready (HTTP ${response.status})`}`);
 
+const profilesResponse = await fetch(`${url}/rest/v1/profiles?select=id&limit=1`, {
+  headers: {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+  },
+});
+console.log(`Admin profiles table check: ${profilesResponse.status === 200 ? 'ready' : `not ready (HTTP ${profilesResponse.status})`}`);
+
 if (response.status !== 200) {
   console.log(body.slice(0, 300));
   process.exitCode = 1;

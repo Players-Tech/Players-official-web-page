@@ -22,8 +22,18 @@ Never commit `.env`, Supabase service-role keys, Resend keys, or Turnstile secre
 
 Run `supabase/001_create_enquiries.sql` in the Supabase SQL Editor before submitting enquiries.
 
-Verify it locally:
+Run `supabase/002_create_admin_roles.sql` after the enquiry migration. This creates a role table and leaves new users at `staff` by default.
+
+Promote a specific account in SQL only after Supabase Auth has created the user:
+
+```sql
+update public.profiles set role = 'admin' where email = 'your-admin@example.com';
+```
+
+Verify the database locally:
 
 ```bash
-npx tsx scripts/check-supabase.ts
+npm run check:supabase
 ```
+
+The admin endpoints require a valid Supabase bearer access token and an `admin` profile role.

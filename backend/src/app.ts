@@ -7,6 +7,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { healthRoutes } from './routes/healthRoutes.js';
 import { readinessRoutes } from './routes/readinessRoutes.js';
 import { enquiryRoutes } from './routes/enquiryRoutes.js';
+import { adminRoutes } from './routes/adminRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -32,6 +33,7 @@ export function createApp() {
   app.use('/api', healthRoutes);
   app.use('/api', readinessRoutes);
   app.use('/api/enquiries', enquiryRoutes);
+  app.use('/api/admin', adminRoutes);
   app.use((_request, response) => {
     response.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Route not found' } });
   });
