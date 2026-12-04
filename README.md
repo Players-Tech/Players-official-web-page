@@ -72,13 +72,13 @@ Development Tools:
 
 Technology Stack:
 
-Update this section with the exact technologies used in the current project.
-
-- Frontend: Add your frontend framework.
-- Styling: Add your styling technology.
-- Backend: Add your backend technology.
-- Database: Add your database.
-- Deployment: Cloudflare or your deployment platform.
+- Frontend: React
+- Build tool: Vite
+- Styling: Tailwind CSS
+- Icons: Lucide React and React Icons
+- Version control: Git and GitHub
+- Deployment: Static hosting on Cloudflare Pages, Vercel, or Netlify
+- Backend/database: Not connected in the current frontend-only deployment
 
 🚀 Getting Started
 
@@ -86,11 +86,11 @@ Follow these steps to run the project locally.
 
 1. Clone the Repository
 
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/Players-Tech/Players-official-web-page.git
 
 2. Navigate to the Project
 
-cd PLAYERS-Website
+cd Players-official-web-page
 
 3. Install Dependencies
 
@@ -98,17 +98,25 @@ npm install
 
 4. Configure Environment Variables
 
-Create a ".env" file in the appropriate project directory.
+Copy the tracked environment template:
 
-Add all environment variables required by the application.
+cp .env.example .env
 
-Important: Never commit API keys, passwords, private credentials, or production secrets to GitHub.
+Add only public client configuration to Vite variables. Variables exposed to browser code must begin with `VITE_`.
+
+Important: Never commit API keys, passwords, private credentials, or production secrets to GitHub. `.env` is ignored by Git.
 
 5. Start the Development Server
 
 npm run dev
 
 Open the local URL displayed in your terminal.
+
+## Deployment
+
+For the complete release plan, hosting settings, DNS procedure, security checklist, monitoring, contact-form integration, and rollback process, see [DEPLOYMENT.md](DEPLOYMENT.md).
+
+GitHub Actions automatically verifies pull requests and changes to `main` by installing dependencies and running `npm run build`.
 
 🌍 Official Website
 
