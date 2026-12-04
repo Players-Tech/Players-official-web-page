@@ -3,6 +3,7 @@ node_modules/
 
 # Production output
 /dist/
+/backend/dist/
 
 # Local environment variables (never commit secrets)
 .env
