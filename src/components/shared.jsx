@@ -371,6 +371,15 @@ export function Navbar({ currentPage, onNavigate }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
+
   const handleNav = (pageId) => {
     onNavigate(pageId);
     setMobileOpen(false);
@@ -396,7 +405,7 @@ export function Navbar({ currentPage, onNavigate }) {
           </button>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1" aria-label="Primary Navigation">
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Primary Navigation">
             {NAV_LINKS.map((link) => {
               const active = currentPage === link.id;
               return (
@@ -417,7 +426,7 @@ export function Navbar({ currentPage, onNavigate }) {
           </nav>
 
           {/* Desktop CTA */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3">
             <button
               onClick={() => handleNav('contact')}
               className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white rounded-lg bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-sky-500 border border-indigo-400/30 shadow-lg shadow-indigo-500/20 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
@@ -430,9 +439,10 @@ export function Navbar({ currentPage, onNavigate }) {
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="md:hidden p-2.5 rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="lg:hidden p-2.5 rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -441,7 +451,7 @@ export function Navbar({ currentPage, onNavigate }) {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="md:hidden bg-[#09090D]/95 backdrop-blur-xl border-b border-white/10 px-4 pt-2 pb-6 space-y-1">
+        <div id="mobile-navigation" className="lg:hidden bg-[#09090D]/95 backdrop-blur-xl border-b border-white/10 px-4 pt-2 pb-6 space-y-1">
           {NAV_LINKS.map((link) => {
             const active = currentPage === link.id;
             return (
@@ -587,13 +597,42 @@ export function Footer({ onNavigate, onCopyEmail }) {
 }
 
 export function ProjectModal({ project, onClose, onNavigate }) {
+  const dialogRef = useRef(null);
+
   useEffect(() => {
     if (!project) return;
-    const handleKey = (e) => {
-      if (e.key === 'Escape') onClose();
+
+    const previouslyFocused = document.activeElement;
+    const dialog = dialogRef.current;
+    const closeButton = dialog?.querySelector('[aria-label="Close project details"]');
+    closeButton?.focus();
+
+    const handleKey = (event) => {
+      if (event.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (event.key !== 'Tab' || !dialog) return;
+
+      const focusable = Array.from(dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+      if (!focusable.length) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
+
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      previouslyFocused?.focus?.();
+    };
   }, [project, onClose]);
 
   if (!project) return null;
@@ -607,6 +646,7 @@ export function ProjectModal({ project, onClose, onNavigate }) {
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
         className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#111115] border border-white/15 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >

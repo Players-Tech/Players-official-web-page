@@ -1144,9 +1144,11 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       placeholder="Alex Rivera"
+                      aria-invalid={Boolean(errors.name)}
+                      aria-describedby={errors.name ? 'contact-name-error' : undefined}
                       className="w-full px-4 py-3 rounded-xl bg-[#09090D] border border-white/10 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500"
                     />
-                    {errors.name && <p className="text-xs text-rose-400 mt-1.5">{errors.name}</p>}
+                    {errors.name && <p id="contact-name-error" className="text-xs text-rose-400 mt-1.5">{errors.name}</p>}
                   </div>
 
                   <div>
@@ -1162,9 +1164,11 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       placeholder="you@company.com"
+                      aria-invalid={Boolean(errors.email)}
+                      aria-describedby={errors.email ? 'contact-email-error' : undefined}
                       className="w-full px-4 py-3 rounded-xl bg-[#09090D] border border-white/10 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500"
                     />
-                    {errors.email && <p className="text-xs text-rose-400 mt-1.5">{errors.email}</p>}
+                    {errors.email && <p id="contact-email-error" className="text-xs text-rose-400 mt-1.5">{errors.email}</p>}
                   </div>
                 </div>
 
@@ -1265,10 +1269,12 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     placeholder="Share your goals, key features, or the problem you want to solve..."
+                    aria-invalid={Boolean(errors.description)}
+                    aria-describedby={errors.description ? 'contact-description-error' : undefined}
                     className="w-full px-4 py-3 rounded-xl bg-[#09090D] border border-white/10 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500 resize-y"
                   />
                   {errors.description && (
-                    <p className="text-xs text-rose-400 mt-1.5">{errors.description}</p>
+                    <p id="contact-description-error" className="text-xs text-rose-400 mt-1.5">{errors.description}</p>
                   )}
                 </div>
 
