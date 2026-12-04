@@ -22,7 +22,9 @@ Never commit `.env`, Supabase service-role keys, Resend keys, or Turnstile secre
 
 Run `supabase/001_create_enquiries.sql` in the Supabase SQL Editor before submitting enquiries.
 
-Run `supabase/002_create_admin_roles.sql` after the enquiry migration. This creates a role table and leaves new users at `staff` by default.
+Run `supabase/002_create_admin_roles.sql` after the enquiry migration.
+
+Run `supabase/003_create_projects.sql` to enable public and admin portfolio management. This creates a role table and leaves new users at `staff` by default.
 
 Promote a specific account in SQL only after Supabase Auth has created the user:
 
@@ -36,4 +38,4 @@ Verify the database locally:
 npm run check:supabase
 ```
 
-The admin endpoints require a valid Supabase bearer access token and an `admin` profile role.
+The public project endpoint is `GET /api/projects`. Admin project endpoints require a valid Supabase bearer access token and an `admin` profile role.

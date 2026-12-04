@@ -31,6 +31,14 @@ const profilesResponse = await fetch(`${url}/rest/v1/profiles?select=id&limit=1`
 });
 console.log(`Admin profiles table check: ${profilesResponse.status === 200 ? 'ready' : `not ready (HTTP ${profilesResponse.status})`}`);
 
+const projectsResponse = await fetch(`${url}/rest/v1/projects?select=id&limit=1`, {
+  headers: {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+  },
+});
+console.log(`Projects table check: ${projectsResponse.status === 200 ? 'ready' : `not ready (HTTP ${projectsResponse.status})`}`);
+
 if (response.status !== 200) {
   console.log(body.slice(0, 300));
   process.exitCode = 1;

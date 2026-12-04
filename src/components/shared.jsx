@@ -736,16 +736,31 @@ export function ProjectModal({ project, onClose, onNavigate }) {
 
           {/* Actions */}
           <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-            <a
-              href={project.repoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-zinc-200 bg-white/[0.05] hover:bg-white/10 border border-white/10 transition-colors"
-            >
-              <Code2 className="w-4 h-4" />
-              GitHub Repository
-              <ExternalLink className="w-3.5 h-3.5 text-zinc-400" />
-            </a>
+            <div className="flex flex-wrap gap-2">
+              {project.liveUrl && (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-zinc-200 bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/30 transition-colors"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                  Live Demo
+                </a>
+              )}
+              {project.repoUrl && (
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-zinc-200 bg-white/[0.05] hover:bg-white/10 border border-white/10 transition-colors"
+                >
+                  <Code2 className="w-4 h-4" />
+                  GitHub Repository
+                  <ExternalLink className="w-3.5 h-3.5 text-zinc-400" />
+                </a>
+              )}
+            </div>
             <button
               onClick={() => {
                 onClose();

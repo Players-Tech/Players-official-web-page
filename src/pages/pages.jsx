@@ -15,7 +15,20 @@ import {
 import { PlayersLogo, NeuralCanvas, ProjectPreviewVisual } from '../components/shared.jsx';
 
 export function HomePage({ onNavigate, onSelectProject }) {
-  const featuredProjects = PROJECTS_DATA.filter((p) => p.isFeatured);
+  const [featuredProjects, setFeaturedProjects] = useState(PROJECTS_DATA.filter((p) => p.isFeatured));
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/projects')
+      .then((response) => response.ok ? response.json() : null)
+      .then((result) => {
+        if (active && result?.data?.length) {
+          setFeaturedProjects(result.data.filter((project) => project.isFeatured));
+        }
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   return (
     <div>
@@ -842,8 +855,20 @@ export function SolutionsPage({ onNavigate }) {
  * PROJECTS / PORTFOLIO PAGE
  */
 export function ProjectsPage({ onSelectProject }) {
+  const [projects, setProjects] = useState(PROJECTS_DATA);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/projects')
+      .then((response) => response.ok ? response.json() : null)
+      .then((result) => {
+        if (active && result?.data?.length) setProjects(result.data);
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   const categories = [
     'All',
@@ -855,7 +880,7 @@ export function ProjectsPage({ onSelectProject }) {
   ];
 
   const filteredProjects = useMemo(() => {
-    return PROJECTS_DATA.filter((p) => {
+    return projects.filter((p) => {
       const matchesCat = selectedCategory === 'All' || p.category === selectedCategory;
       const q = searchQuery.trim().toLowerCase();
       const matchesQuery =
@@ -865,7 +890,7 @@ export function ProjectsPage({ onSelectProject }) {
         p.techStack.some((t) => t.toLowerCase().includes(q));
       return matchesCat && matchesQuery;
     });
-  }, [selectedCategory, searchQuery]);
+  }, [projects, selectedCategory, searchQuery]);
 
   return (
     <div className="pt-28 pb-24">

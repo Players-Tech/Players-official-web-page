@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient.js';
-import { ArrowLeft, CheckCircle2, Clock3, Inbox, LogOut, Search } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Clock3, Inbox, LogOut, Search, FolderKanban } from 'lucide-react';
 
 const statusOptions = ['new', 'pending', 'in_progress', 'completed', 'archived'];
 
@@ -107,6 +107,8 @@ export function AdminDashboardPage() {
   const [search, setSearch] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [projects, setProjects] = useState([]);
+  const [projectsLoading, setProjectsLoading] = useState(false);
 
   useEffect(() => {
     if (!supabase) {
@@ -148,6 +150,27 @@ export function AdminDashboardPage() {
   useEffect(() => {
     loadEnquiries();
   }, [loadEnquiries]);
+
+  const loadProjects = useCallback(async () => {
+    if (!session?.access_token) return;
+    setProjectsLoading(true);
+    try {
+      const response = await fetch('/api/admin/projects', {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result?.error?.message || 'Could not load projects');
+      setProjects(result.data);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : 'Could not load projects');
+    } finally {
+      setProjectsLoading(false);
+    }
+  }, [session]);
+
+  useEffect(() => {
+    loadProjects();
+  }, [loadProjects]);
 
   const updateStatus = async (id, status) => {
     if (!session?.access_token) return;
@@ -202,6 +225,38 @@ export function AdminDashboardPage() {
               <p className="text-xs text-zinc-500">{label} enquiries</p>
             </div>
           ))}
+        </section>
+
+        <section className="rounded-xl border border-white/10 bg-[#111115] p-5">
+          <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
+            <div className="flex items-center gap-2">
+              <FolderKanban className="h-5 w-5 text-indigo-400" />
+              <h2 className="font-semibold text-white">Portfolio Projects</h2>
+            </div>
+            <p className="text-xs text-zinc-500">{projects.length} configured</p>
+          </div>
+          {projectsLoading ? (
+            <p className="py-5 text-sm text-zinc-400">Loading projects...</p>
+          ) : projects.length === 0 ? (
+            <p className="py-5 text-sm text-zinc-400">No managed projects found. Run the projects migration and seed real or demonstration records.</p>
+          ) : (
+            <div className="divide-y divide-white/[0.06]">
+              {projects.map((project) => (
+                <div key={project.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="font-medium text-white">{project.title}</p>
+                    <p className="mt-1 text-xs text-zinc-400">{project.category} · {project.status}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2 text-[11px]">
+                    {project.isFeatured && <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2 py-1 text-indigo-300">Featured</span>}
+                    <span className={`rounded-full border px-2 py-1 ${project.isPublished ? 'border-emerald-500/30 text-emerald-300' : 'border-white/10 text-zinc-400'}`}>
+                      {project.isPublished ? 'Published' : 'Draft'}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
