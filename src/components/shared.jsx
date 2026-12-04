@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { FaGithub, FaLinkedinIn, FaXTwitter, FaYoutube, FaFacebookF } from 'react-icons/fa6';
+import { SiUpwork } from 'react-icons/si';
 import {
   ArrowRight, ArrowUp, Bot, Brain, Briefcase, Building2, Check, CheckCircle2,
   ChevronRight, Code2, Compass, Copy, Cpu, Database, ExternalLink,
@@ -7,6 +9,19 @@ import {
   User, Users, Video, Workflow, X, Zap,
 } from 'lucide-react';
 import { COMPANY_INFO, NAV_LINKS, SERVICES_DATA } from '../data.js';
+
+export function SocialIcon({ platform, className = 'w-4 h-4' }) {
+  const icons = {
+    github: FaGithub,
+    linkedin: FaLinkedinIn,
+    twitter: FaXTwitter,
+    youtube: FaYoutube,
+    upwork: SiUpwork,
+    facebook: FaFacebookF,
+  };
+  const Icon = icons[platform];
+  return Icon ? <Icon className={className} aria-hidden="true" /> : null;
+}
 
 export function PlayersLogo({ showText = true, size = 'md' }) {
   const iconSize = size === 'sm' ? 'w-7 h-7' : size === 'lg' ? 'w-10 h-10' : 'w-8 h-8';
@@ -537,34 +552,27 @@ export function Footer({ onNavigate, onCopyEmail }) {
             <p className="text-sm text-zinc-400 leading-relaxed">
               Have an ambitious product or AI initiative in mind? Let&apos;s discuss architecture and execution.
             </p>
-            <div className="flex items-center gap-3">
-              <a
-                href={COMPANY_INFO.socials.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-lg bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white hover:border-white/20 transition-colors"
-                aria-label="PLAYERS on GitHub"
-              >
-                <span className="w-4 h-4 text-xs font-semibold leading-4 text-center">GH</span>
-              </a>
-              <a
-                href={COMPANY_INFO.socials.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-lg bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white hover:border-white/20 transition-colors"
-                aria-label="PLAYERS on LinkedIn"
-              >
-                <span className="w-4 h-4 text-xs font-bold leading-4 text-center">in</span>
-              </a>
-              <a
-                href={COMPANY_INFO.socials.twitter}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-lg bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white hover:border-white/20 transition-colors"
-                aria-label="PLAYERS on X"
-              >
-                <span className="w-4 h-4 text-xs font-bold leading-4 text-center">X</span>
-              </a>
+            <div className="flex flex-wrap items-center gap-3">
+              {[
+                ['github', 'GitHub'],
+                ['linkedin', 'LinkedIn'],
+                ['twitter', 'X'],
+                ['youtube', 'YouTube'],
+                ['upwork', 'Upwork'],
+                ['facebook', 'Facebook'],
+              ].map(([platform, label]) => (
+                <a
+                  key={platform}
+                  href={COMPANY_INFO.socials[platform]}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-2.5 rounded-lg bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white hover:border-white/20 transition-colors"
+                  aria-label={`PLAYERS on ${label}`}
+                  title={label}
+                >
+                  <SocialIcon platform={platform} />
+                </a>
+              ))}
             </div>
           </div>
         </div>

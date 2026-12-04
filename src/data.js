@@ -17,9 +17,12 @@ export const COMPANY_INFO = {
   philosophy:
     "We don't just develop software. We build solutions that move ideas forward.",
   socials: {
-    github: 'https://github.com',
+    github: 'https://github.com/Players-Tech/Players-official-web-page',
     linkedin: 'https://linkedin.com',
     twitter: 'https://x.com',
+    youtube: 'https://www.youtube.com/@Players-Tech',
+    upwork: 'https://www.upwork.com/agencies/2128474170197250919/',
+    facebook: 'https://m.facebook.com/profile.php?id=61596196120295&name=xhp_nt__fb__action__open_user',
   },
 };
 

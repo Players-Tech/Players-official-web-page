@@ -6,6 +6,7 @@ import {
   Network, Palette, Rocket, Search, Send, Server, Shield, Sparkles, Terminal,
   User, Users, Video, Workflow, X, Zap,
 } from 'lucide-react';
+import { SocialIcon } from '../components/shared.jsx';
 import {
   COMPANY_INFO, CAPABILITIES, SERVICES_DATA, WHY_CHOOSE_DATA, PROCESS_STEPS,
   PROJECTS_DATA, SOLUTIONS_DATA, CORE_VALUES,
@@ -1325,34 +1326,27 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
                 <div className="text-xs font-mono uppercase tracking-wider text-zinc-500">
                   Social Channels
                 </div>
-                <div className="flex items-center gap-3">
-                  <a
-                    href={COMPANY_INFO.socials.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2.5 rounded-lg bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white transition-colors"
-                    aria-label="GitHub"
-                  >
-                    <span className="w-4 h-4 text-xs font-semibold leading-4 text-center">GH</span>
-                  </a>
-                  <a
-                    href={COMPANY_INFO.socials.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2.5 rounded-lg bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white transition-colors"
-                    aria-label="LinkedIn"
-                  >
-                    <span className="w-4 h-4 text-xs font-bold leading-4 text-center">in</span>
-                  </a>
-                  <a
-                    href={COMPANY_INFO.socials.twitter}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2.5 rounded-lg bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white transition-colors"
-                    aria-label="X / Twitter"
-                  >
-                    <span className="w-4 h-4 text-xs font-bold leading-4 text-center">X</span>
-                  </a>
+                <div className="flex flex-wrap items-center gap-3">
+                  {[
+                    ['github', 'GitHub'],
+                    ['linkedin', 'LinkedIn'],
+                    ['twitter', 'X'],
+                    ['youtube', 'YouTube'],
+                    ['upwork', 'Upwork'],
+                    ['facebook', 'Facebook'],
+                  ].map(([platform, label]) => (
+                    <a
+                      key={platform}
+                      href={COMPANY_INFO.socials[platform]}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2.5 rounded-lg bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white transition-colors"
+                      aria-label={label}
+                      title={label}
+                    >
+                      <SocialIcon platform={platform} />
+                    </a>
+                  ))}
                 </div>
               </div>
             </div>
