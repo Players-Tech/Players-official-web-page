@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient.js';
 import { ArrowLeft, CheckCircle2, Clock3, Inbox, LogOut, Search, FolderKanban } from 'lucide-react';
+import { apiUrl } from '../lib/api.js';
 
 const statusOptions = ['new', 'pending', 'in_progress', 'completed', 'archived'];
 
@@ -133,7 +134,7 @@ export function AdminDashboardPage() {
     setError('');
     try {
       const params = new URLSearchParams({ page: '1', pageSize: '50', status: statusFilter, search });
-      const response = await fetch(`/api/admin/enquiries?${params}`, {
+      const response = await fetch(apiUrl(`/api/admin/enquiries?${params}`), {
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
       const result = await response.json();
@@ -155,7 +156,7 @@ export function AdminDashboardPage() {
     if (!session?.access_token) return;
     setProjectsLoading(true);
     try {
-      const response = await fetch('/api/admin/projects', {
+      const response = await fetch(apiUrl('/api/admin/projects'), {
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
       const result = await response.json();
@@ -174,7 +175,7 @@ export function AdminDashboardPage() {
 
   const updateStatus = async (id, status) => {
     if (!session?.access_token) return;
-    const response = await fetch(`/api/admin/enquiries/${id}/status`, {
+    const response = await fetch(apiUrl(`/api/admin/enquiries/${id}/status`), {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
@@ -293,7 +294,7 @@ export function AdminDashboardPage() {
                   key={item.id}
                   type="button"
                   onClick={async () => {
-                    const response = await fetch(`/api/admin/enquiries/${item.id}`, { headers: { Authorization: `Bearer ${session.access_token}` } });
+                    const response = await fetch(apiUrl(`/api/admin/enquiries/${item.id}`), { headers: { Authorization: `Bearer ${session.access_token}` } });
                     const result = await response.json();
                     if (response.ok) setSelected(result.data);
                   }}

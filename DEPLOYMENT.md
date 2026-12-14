@@ -6,19 +6,22 @@ This repository contains a React + Vite frontend and a modular Node.js + Express
 
 The enquiry form uses the `/api/enquiries` server endpoint, Supabase storage, Resend email delivery, and Cloudflare Turnstile validation. Deploy and configure these integrations before relying on the form as a lead pipeline.
 
-## Recommended Host
+## Recommended Deployment Architecture
 
-**Primary recommendation:** Cloudflare Pages
+**Frontend:** Cloudflare Pages
+- Build command: `npm run build`
+- Output directory: `dist`
+- SPA fallback: `public/_redirects`
+- Public environment variables: `VITE_PUBLIC_SITE_URL`, `VITE_API_URL`, `VITE_TURNSTILE_SITE_KEY`
 
-Reasons:
-- Global edge delivery and CDN
-- Native GitHub integration
-- Preview deployments for pull requests
-- Automatic HTTPS
-- Simple static Vite configuration
-- Generous fit for this application
+**Backend:** Render Node.js Web Service (or Railway/Fly.io)
+- Repository root: `backend`
+- Build command: `npm ci && npm run build`
+- Start command: `npm start`
+- Health check: `/api/health`
+- Private environment variables: `FRONTEND_ORIGIN`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `CONTACT_NOTIFICATION_EMAIL`, `TURNSTILE_SECRET_KEY`, `TURNSTILE_ALLOWED_HOSTNAMES`
 
-Alternative providers: Vercel or Netlify. The build settings are the same for all static providers.
+This architecture is compatible with the existing Express, Supabase, Resend, and React code. Cloudflare Workers would require rewriting Express and Supabase authentication integration and is not needed for the current application.
 
 ## Deployment Configuration
 

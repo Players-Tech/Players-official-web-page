@@ -13,13 +13,14 @@ import {
   PROJECTS_DATA, SOLUTIONS_DATA, CORE_VALUES,
 } from '../data.js';
 import { PlayersLogo, NeuralCanvas, ProjectPreviewVisual } from '../components/shared.jsx';
+import { apiUrl } from '../lib/api.js';
 
 export function HomePage({ onNavigate, onSelectProject }) {
   const [featuredProjects, setFeaturedProjects] = useState(PROJECTS_DATA.filter((p) => p.isFeatured));
 
   useEffect(() => {
     let active = true;
-    fetch('/api/projects')
+    fetch(apiUrl('/api/projects'))
       .then((response) => response.ok ? response.json() : null)
       .then((result) => {
         if (active && result?.data?.length) {
@@ -861,7 +862,7 @@ export function ProjectsPage({ onSelectProject }) {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/projects')
+    fetch(apiUrl('/api/projects'))
       .then((response) => response.ok ? response.json() : null)
       .then((result) => {
         if (active && result?.data?.length) setProjects(result.data);
@@ -1066,8 +1067,7 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
 
     setIsSubmitting(true);
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || '';
-      const response = await fetch(`${apiUrl}/api/enquiries`, {
+      const response = await fetch(apiUrl('/api/enquiries'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...formData, turnstileToken }),
