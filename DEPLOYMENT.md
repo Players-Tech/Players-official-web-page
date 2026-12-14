@@ -13,6 +13,9 @@ The enquiry form uses the `/api/enquiries` server endpoint, Supabase storage, Re
 - Output directory: `dist`
 - SPA fallback: `public/_redirects`
 - Public environment variables: `VITE_PUBLIC_SITE_URL`, `VITE_API_URL`, `VITE_TURNSTILE_SITE_KEY`
+- Workers build command: `npm run build`
+- Workers deploy command: `npx wrangler deploy`
+- Workers static directory: configured as `./dist` in `wrangler.toml` with SPA fallback enabled
 - Deployed API default: `https://players-official-web-page.onrender.com`
 
 **Backend:** Render Node.js Web Service (or Railway/Fly.io)

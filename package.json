@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "deploy:frontend": "npm run build && npx wrangler deploy",
     "test": "npm run backend:test",
     "check": "npm run build && npm run backend:build && npm run test",
     "backend:install": "npm install --prefix backend",
@@ -28,6 +29,7 @@
   "devDependencies": {
     "autoprefixer": "latest",
     "postcss": "latest",
-    "tailwindcss": "^3.4.17"
+    "tailwindcss": "^3.4.17",
+    "wrangler": "^4.173.1"
   }
 }
