@@ -26,6 +26,7 @@ const envSchema = z.object({
   RESEND_FROM_EMAIL: z.string().optional().or(z.literal('')),
   CONTACT_NOTIFICATION_EMAIL: z.string().email().optional().or(z.literal('')),
   TURNSTILE_SECRET_KEY: z.string().optional().or(z.literal('')),
+  TURNSTILE_ALLOWED_HOSTNAMES: z.string().default(''),
 });
 
 export const env = envSchema.parse(process.env);

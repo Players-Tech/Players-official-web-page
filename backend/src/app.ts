@@ -15,14 +15,31 @@ export function createApp() {
 
   app.disable('x-powered-by');
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+  const allowedOrigins = env.FRONTEND_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean);
+  app.use((request, response, next) => {
+    const origin = request.header('origin');
+    if (origin && !allowedOrigins.includes(origin)) {
+      response.status(403).json({
+        success: false,
+        error: { code: 'ORIGIN_NOT_ALLOWED', message: 'Origin is not allowed' },
+      });
+      return;
+    }
+    next();
+  });
   app.use(cors({
-    origin: env.FRONTEND_ORIGIN.split(',').map((origin) => origin.trim()),
-    methods: ['GET', 'POST', 'PATCH'],
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(null, false);
+    },
+    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   }));
   app.use(express.json({ limit: '32kb' }));
   app.use(express.urlencoded({ extended: false, limit: '32kb' }));
-  app.set('trust proxy', 1);
 
   app.use(rateLimit({
     windowMs: 15 * 60 * 1000,

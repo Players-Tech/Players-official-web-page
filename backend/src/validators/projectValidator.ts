@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const projectSchema = z.object({
-  id: z.string().trim().min(2).max(100),
+  id: z.string().trim().min(2).max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   title: z.string().trim().min(2).max(150),
   category: z.string().trim().min(2).max(100),
   status: z.string().trim().min(2).max(100).default('Demonstration Project'),

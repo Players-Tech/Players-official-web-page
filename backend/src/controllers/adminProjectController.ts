@@ -41,6 +41,9 @@ export async function upsertAdminProject(request: AdminRequest, response: Respon
   try {
     if (!supabaseAdmin) throw new HttpError(503, 'Database is not configured', 'SUPABASE_NOT_CONFIGURED');
     const project = projectSchema.parse(request.body);
+    if (project.id !== request.params.id) {
+      throw new HttpError(400, 'Project ID does not match the route', 'VALIDATION_ERROR');
+    }
     const { data, error } = await supabaseAdmin.from('projects').upsert(toDatabaseRow(project)).select('*').single();
     if (error) throw new HttpError(502, 'Could not save project', 'SUPABASE_WRITE_FAILED');
     response.status(200).json({ success: true, data: toProjectApiRow(data) });
@@ -51,6 +54,8 @@ export async function upsertAdminProject(request: AdminRequest, response: Respon
 
 export async function deleteAdminProject(request: AdminRequest, response: Response, next: NextFunction) {
   try {
+    const routeId = projectSchema.shape.id.safeParse(request.params.id);
+    if (!routeId.success) throw new HttpError(400, 'Invalid project ID', 'VALIDATION_ERROR');
     if (!supabaseAdmin) throw new HttpError(503, 'Database is not configured', 'SUPABASE_NOT_CONFIGURED');
     const { error } = await supabaseAdmin.from('projects').delete().eq('id', request.params.id);
     if (error) throw new HttpError(502, 'Could not delete project', 'SUPABASE_WRITE_FAILED');
