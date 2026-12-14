@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
   const turnstileSiteKey = env.VITE_TURNSTILE_SITE_KEY || env.TURNSTILE_SITE_KEY || '';
-  const apiUrl = env.VITE_API_URL || '';
+  const apiUrl = env.VITE_API_URL || 'https://players-official-web-page.onrender.com';
   const supabaseUrl = env.VITE_SUPABASE_URL || env.SUPABASE_URL || '';
   const supabasePublishableKey = env.VITE_SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_PUBLISHABLE_KEY || '';
   const publicSiteUrl = (env.VITE_PUBLIC_SITE_URL || '').replace(/\/$/, '');
