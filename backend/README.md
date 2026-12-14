@@ -32,10 +32,13 @@ Promote a specific account in SQL only after Supabase Auth has created the user:
 update public.profiles set role = 'admin' where email = 'your-admin@example.com';
 ```
 
-Verify the database locally:
+Verify the database and API locally:
 
 ```bash
 npm run check:supabase
+npm run test
 ```
+
+The API smoke test verifies the health route, readiness route, unauthorized admin access, and 404 handling.
 
 The public project endpoint is `GET /api/projects`. Admin project endpoints require a valid Supabase bearer access token and an `admin` profile role.

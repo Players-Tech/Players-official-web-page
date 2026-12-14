@@ -24,8 +24,17 @@ jobs:
           node-version: '22'
           cache: npm
 
-      - name: Install dependencies
+      - name: Install frontend dependencies
         run: npm ci
 
-      - name: Build production bundle
+      - name: Install backend dependencies
+        run: npm ci --prefix backend
+
+      - name: Build frontend
         run: npm run build
+
+      - name: Build backend
+        run: npm run backend:build
+
+      - name: Run API smoke tests
+        run: npm run backend:test

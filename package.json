@@ -7,9 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "test": "npm run backend:test",
+    "check": "npm run build && npm run backend:build && npm run test",
     "backend:install": "npm install --prefix backend",
     "backend:dev": "npm run dev --prefix backend",
-    "backend:build": "npm run build --prefix backend"
+    "backend:build": "npm run build --prefix backend",
+    "backend:test": "npm run test --prefix backend"
   },
   "dependencies": {
     "@marsidev/react-turnstile": "^1.6.4",
