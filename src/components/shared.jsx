@@ -30,40 +30,7 @@ export function PlayersLogo({ showText = true, size = 'md' }) {
   return (
     <div className="inline-flex items-center gap-2.5 select-none group">
       <div className={`relative flex items-center justify-center ${iconSize}`}>
-        <svg
-          viewBox="0 0 40 40"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-full"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id="playersGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#818CF8" />
-              <stop offset="50%" stopColor="#6366F1" />
-              <stop offset="100%" stopColor="#38BDF8" />
-            </linearGradient>
-          </defs>
-          <rect
-            x="2"
-            y="2"
-            width="36"
-            height="36"
-            rx="10"
-            fill="#0D0D12"
-            stroke="url(#playersGrad)"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M14 28V12H22.5C25.5376 12 28 14.4624 28 17.5C28 20.5376 25.5376 23 22.5 23H17.5"
-            stroke="white"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <circle cx="22.5" cy="17.5" r="2.2" fill="url(#playersGrad)" />
-          <circle cx="27" cy="27" r="1.8" fill="#38BDF8" />
-        </svg>
+        <img src="/favicon.svg" alt="" className="h-full w-full" aria-hidden="true" />
       </div>
       {showText && (
         <span className={`font-semibold tracking-[0.14em] text-white ${textSize}`}>
