@@ -1121,11 +1121,33 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
     onShowToast('Enquiry brief copied to clipboard');
   };
 
+  const gmailDraftParams = submittedPayload
+    ? new URLSearchParams({
+        to: COMPANY_INFO.email,
+        subject: `PLAYERS project enquiry: ${submittedPayload.projectType} - ${submittedPayload.name}`,
+        body: buildBriefText(submittedPayload),
+      }).toString()
+    : '';
   const gmailComposeHref = submittedPayload
-    ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(COMPANY_INFO.email)}&su=${encodeURIComponent(
-        `PLAYERS project enquiry: ${submittedPayload.projectType} - ${submittedPayload.name}`
-      )}&body=${encodeURIComponent(buildBriefText(submittedPayload))}`
+    ? `https://mail.google.com/mail/?view=cm&fs=1&${gmailDraftParams}`
     : '#';
+
+  const handleOpenGmail = (event) => {
+    const userAgent = navigator.userAgent;
+    const isAndroid = /android/i.test(userAgent);
+    const isIOS = /iphone|ipad|ipod/i.test(userAgent)
+      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    if (isAndroid) {
+      event.preventDefault();
+      window.location.href = `intent://compose?${gmailDraftParams}#Intent;scheme=mailto;package=com.google.android.gm;S.browser_fallback_url=${encodeURIComponent(gmailComposeHref)};end`;
+    } else if (isIOS) {
+      event.preventDefault();
+      window.location.href = `googlegmail://co?${gmailDraftParams}`;
+    }
+  };
+  const supportsGmailApp = /android|iphone|ipad|ipod/i.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
   return (
     <div className="pt-28 pb-24">
@@ -1172,10 +1194,19 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
                     href={gmailComposeHref}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={handleOpenGmail}
                     className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-500"
                   >
                     <Mail className="h-4 w-4" />
-                    Open Gmail to Send
+                    {supportsGmailApp ? 'Open Gmail App to Send' : 'Open Gmail to Send'}
+                  </a>
+                  <a
+                    href={gmailComposeHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-indigo-300 underline decoration-indigo-300/40 underline-offset-4 hover:text-indigo-200"
+                  >
+                    Use Gmail in browser
                   </a>
                 </div>
 
