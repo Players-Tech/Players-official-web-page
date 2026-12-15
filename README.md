@@ -122,7 +122,7 @@ GitHub Actions automatically verifies pull requests and changes to `main` by ins
 
 Visit the official PLAYERS website:
 
-🔗 
+🔗 https://players.webpage77.workers.dev/
 
 📩 Connect With PLAYERS
 
