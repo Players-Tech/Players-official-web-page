@@ -1126,7 +1126,7 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
         to: COMPANY_INFO.email,
         subject: `PLAYERS project enquiry: ${submittedPayload.projectType} - ${submittedPayload.name}`,
         body: buildBriefText(submittedPayload),
-      }).toString()
+      }).toString().replace(/\+/g, '%20')
     : '';
   const gmailComposeHref = submittedPayload
     ? `https://mail.google.com/mail/?view=cm&fs=1&${gmailDraftParams}`
