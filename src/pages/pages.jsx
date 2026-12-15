@@ -1475,7 +1475,6 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   {[
-                    ['github', 'GitHub'],
                     ['linkedin', 'LinkedIn'],
                     ['twitter', 'X'],
                     ['youtube', 'YouTube'],

@@ -17,7 +17,6 @@ export const COMPANY_INFO = {
   philosophy:
     "We don't just develop software. We build solutions that move ideas forward.",
   socials: {
-    github: 'https://github.com/Players-Tech/Players-official-web-page',
     linkedin: 'https://linkedin.com',
     twitter: 'https://x.com',
     youtube: 'https://www.youtube.com/@Players-Tech',
@@ -384,7 +383,6 @@ export const PROJECTS_DATA = [
     techStack: ['React', 'TypeScript', 'Tailwind CSS', 'LLM API', 'LaTeX Rendering', 'Node.js'],
     visualType: 'mathgpt',
     demoLabel: 'Interactive Concept Preview',
-    repoUrl: 'https://github.com',
   },
   {
     id: 'opsflow-automation',
@@ -410,7 +408,6 @@ export const PROJECTS_DATA = [
     techStack: ['TypeScript', 'Node.js', 'Python', 'PostgreSQL', 'Webhooks', 'AI Agents'],
     visualType: 'opsflow',
     demoLabel: 'Architecture Demonstration',
-    repoUrl: 'https://github.com',
   },
   {
     id: 'pulsecloud-saas',
@@ -436,7 +433,6 @@ export const PROJECTS_DATA = [
     techStack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Supabase', 'PostgreSQL', 'Stripe'],
     visualType: 'pulsecloud',
     demoLabel: 'SaaS Reference Build',
-    repoUrl: 'https://github.com',
   },
   {
     id: 'nexus-api-gateway',
@@ -462,7 +458,6 @@ export const PROJECTS_DATA = [
     techStack: ['Node.js', 'TypeScript', 'Cloudflare Workers', 'Redis', 'OpenAPI', 'Docker'],
     visualType: 'nexus',
     demoLabel: 'Platform Concept',
-    repoUrl: 'https://github.com',
   },
   {
     id: 'aether-web-studio',
@@ -488,7 +483,6 @@ export const PROJECTS_DATA = [
     techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'REST API'],
     visualType: 'aether',
     demoLabel: 'Web Showcase Concept',
-    repoUrl: 'https://github.com',
   },
 ];
 

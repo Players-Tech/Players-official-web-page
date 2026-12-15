@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FaGithub, FaLinkedinIn, FaXTwitter, FaYoutube, FaFacebookF } from 'react-icons/fa6';
+import { FaLinkedinIn, FaXTwitter, FaYoutube, FaFacebookF } from 'react-icons/fa6';
 import { SiUpwork } from 'react-icons/si';
 import {
   ArrowRight, ArrowUp, Bot, Brain, Briefcase, Building2, Check, CheckCircle2,
@@ -12,7 +12,6 @@ import { COMPANY_INFO, NAV_LINKS, SERVICES_DATA } from '../data.js';
 
 export function SocialIcon({ platform, className = 'w-4 h-4' }) {
   const icons = {
-    github: FaGithub,
     linkedin: FaLinkedinIn,
     twitter: FaXTwitter,
     youtube: FaYoutube,
@@ -533,7 +532,6 @@ export function Footer({ onNavigate, onCopyEmail }) {
             </p>
             <div className="flex flex-wrap items-center gap-3">
               {[
-                ['github', 'GitHub'],
                 ['linkedin', 'LinkedIn'],
                 ['twitter', 'X'],
                 ['youtube', 'YouTube'],
@@ -715,18 +713,6 @@ export function ProjectModal({ project, onClose, onNavigate }) {
                 >
                   <ExternalLink className="w-4 h-4" />
                   Live Demo
-                </a>
-              )}
-              {project.repoUrl && (
-                <a
-                  href={project.repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-zinc-200 bg-white/[0.05] hover:bg-white/10 border border-white/10 transition-colors"
-                >
-                  <Code2 className="w-4 h-4" />
-                  GitHub Repository
-                  <ExternalLink className="w-3.5 h-3.5 text-zinc-400" />
                 </a>
               )}
             </div>
