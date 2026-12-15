@@ -11,7 +11,7 @@ The enquiry form uses the `/api/enquiries` server endpoint, Supabase storage, Re
 **Frontend:** Cloudflare Pages
 - Build command: `npm run build`
 - Output directory: `dist`
-- SPA fallback: `public/_redirects`
+- SPA fallback: Wrangler `not_found_handling = "single-page-application"` in `wrangler.toml`
 - Public environment variables: `VITE_PUBLIC_SITE_URL`, `VITE_API_URL`, `VITE_TURNSTILE_SITE_KEY`
 - Workers build command: `npm run build`
 - Workers deploy command: `npx wrangler deploy`
