@@ -12,7 +12,7 @@ export async function createEnquiry(request: Request, response: Response, next: 
   try {
     const input = createEnquirySchema.parse(request.body);
 
-    const verification = await verifyTurnstileToken(input.turnstileToken, request.ip);
+    const verification = await verifyTurnstileToken(input.turnstileToken, request.ip, 'contact');
     if (!verification.success) {
       throw new HttpError(400, 'Bot verification failed', 'TURNSTILE_FAILED');
     }

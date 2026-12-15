@@ -1,9 +1,16 @@
 import { env } from '../config/env.js';
 
-export const isTurnstileConfigured = Boolean(env.TURNSTILE_SECRET_KEY);
+const allowedHostnames = new Set(
+  env.TURNSTILE_ALLOWED_HOSTNAMES
+    .split(',')
+    .map((hostname) => hostname.trim().toLowerCase())
+    .filter(Boolean),
+);
 
-export async function verifyTurnstileToken(token: string, remoteIp?: string) {
-  if (!env.TURNSTILE_SECRET_KEY) {
+export const isTurnstileConfigured = Boolean(env.TURNSTILE_SECRET_KEY && allowedHostnames.size > 0);
+
+export async function verifyTurnstileToken(token: string, remoteIp: string | undefined, expectedAction: string) {
+  if (!env.TURNSTILE_SECRET_KEY || allowedHostnames.size === 0) {
     return { success: false, reason: 'TURNSTILE_NOT_CONFIGURED' };
   }
 
@@ -23,19 +30,20 @@ export async function verifyTurnstileToken(token: string, remoteIp?: string) {
     success: boolean;
     'error-codes'?: string[];
     hostname?: string;
+    action?: string;
   };
 
-  const allowedHostnames = env.TURNSTILE_ALLOWED_HOSTNAMES
-    .split(',')
-    .map((hostname) => hostname.trim().toLowerCase())
-    .filter(Boolean);
-  const hostnameAllowed = allowedHostnames.length === 0
-    || (result.hostname ? allowedHostnames.includes(result.hostname.toLowerCase()) : false);
+  const hostnameAllowed = result.hostname ? allowedHostnames.has(result.hostname.toLowerCase()) : false;
+  const actionMatches = result.action === expectedAction;
 
   return {
-    success: result.success && hostnameAllowed,
-    reason: result.success && !hostnameAllowed
-      ? 'INVALID_HOSTNAME'
-      : (result.success ? undefined : (result['error-codes']?.[0] ?? 'TURNSTILE_FAILED')),
+    success: result.success && actionMatches && hostnameAllowed,
+    reason: !result.success
+      ? (result['error-codes']?.[0] ?? 'TURNSTILE_FAILED')
+      : !actionMatches
+        ? 'INVALID_ACTION'
+        : !hostnameAllowed
+          ? 'INVALID_HOSTNAME'
+          : undefined,
   };
 }

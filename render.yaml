@@ -12,7 +12,7 @@ services:
       - key: PORT
         value: 10000
       - key: FRONTEND_ORIGIN
-        sync: false
+        value: https://players-official-web-page.players-technology77.workers.dev
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
@@ -26,4 +26,4 @@ services:
       - key: TURNSTILE_SECRET_KEY
         sync: false
       - key: TURNSTILE_ALLOWED_HOSTNAMES
-        sync: false
+        value: players-official-web-page.players-technology77.workers.dev

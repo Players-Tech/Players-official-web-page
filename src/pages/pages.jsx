@@ -1032,6 +1032,7 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
   const [errors, setErrors] = useState({});
   const [submittedPayload, setSubmittedPayload] = useState(null);
   const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileWidgetId, setTurnstileWidgetId] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState('');
 
@@ -1088,6 +1089,8 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
       setSubmissionError(error instanceof Error ? error.message : 'Could not submit your enquiry. Please try again.');
     } finally {
       setIsSubmitting(false);
+      setTurnstileToken('');
+      if (turnstileWidgetId) window.turnstile?.reset(turnstileWidgetId);
     }
   };
 
@@ -1338,6 +1341,8 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
                   {import.meta.env.VITE_TURNSTILE_SITE_KEY && (
                     <Turnstile
                       siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY}
+                      options={{ action: 'contact' }}
+                      onWidgetLoad={setTurnstileWidgetId}
                       onSuccess={setTurnstileToken}
                       onExpire={() => setTurnstileToken('')}
                       onError={() => setTurnstileToken('')}
