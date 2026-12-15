@@ -1096,16 +1096,21 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
 
   const buildBriefText = (data) => {
     return [
-      `PLAYERS Project Enquiry`,
-      `------------------------`,
+      'PLAYERS | PROJECT ENQUIRY',
+      `Reference: ${data.enquiryId}`,
+      `Submitted: ${new Date(data.timestamp).toLocaleString()}`,
+      '',
+      'CONTACT DETAILS',
       `Name: ${data.name}`,
       `Email: ${data.email}`,
-      `Company / Organization: ${data.company || 'Not specified'}`,
-      `Project Type: ${data.projectType}`,
-      `Budget Range: ${data.budget}`,
-      `Expected Timeline: ${data.timeline}`,
-      ``,
-      `Project Description:`,
+      `Company: ${data.company || 'Not provided'}`,
+      '',
+      'PROJECT DETAILS',
+      `Project type: ${data.projectType}`,
+      `Budget: ${data.budget}`,
+      `Timeline: ${data.timeline}`,
+      '',
+      'PROJECT BRIEF',
       data.description,
     ].join('\n');
   };
@@ -1116,9 +1121,9 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
     onShowToast('Enquiry brief copied to clipboard');
   };
 
-  const mailtoHref = submittedPayload
-    ? `mailto:${COMPANY_INFO.email}?subject=${encodeURIComponent(
-        `Project Enquiry: ${submittedPayload.projectType} — ${submittedPayload.name}`
+  const gmailComposeHref = submittedPayload
+    ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(COMPANY_INFO.email)}&su=${encodeURIComponent(
+        `PLAYERS project enquiry: ${submittedPayload.projectType} - ${submittedPayload.name}`
       )}&body=${encodeURIComponent(buildBriefText(submittedPayload))}`
     : '#';
 
@@ -1140,33 +1145,86 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
           {/* Form Column */}
           <div className="lg:col-span-8">
             {submittedPayload ? (
-              <div className="rounded-2xl bg-[#111115] border border-indigo-500/40 p-6 sm:p-8 space-y-6">
+              <div className="rounded-2xl bg-[#111115] border border-emerald-500/25 p-6 sm:p-8 space-y-6">
                 <div className="flex items-start gap-3">
                   <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
                     <CheckCircle2 className="w-6 h-6" />
                   </div>
-                  <div>
-                    <h2 className="text-xl font-semibold text-white">
-                      Enquiry Submitted Successfully
-                    </h2>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <h2 className="text-xl font-semibold text-white">Enquiry received</h2>
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-300">
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Submitted
+                      </span>
+                    </div>
                     <p className="text-sm text-zinc-400 mt-1 leading-relaxed">
-                      Your project brief was validated and securely submitted to PLAYERS. Our team
-                      will use the submitted details to follow up on your request.
+                      Thanks, {submittedPayload.name}. Your project details are securely recorded.
+                      Our team will follow up using the email address you provided.
                     </p>
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-[#09090D] border border-white/10 p-4 font-mono text-xs text-zinc-300 whitespace-pre-wrap">
-                  {buildBriefText(submittedPayload)}
+                <div className="border-y border-white/10 py-5">
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <section>
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Contact</h3>
+                      <dl className="mt-3 space-y-3 text-sm">
+                        <div>
+                          <dt className="text-xs text-zinc-500">Name</dt>
+                          <dd className="mt-0.5 break-words text-zinc-200">{submittedPayload.name}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs text-zinc-500">Email</dt>
+                          <dd className="mt-0.5 break-all text-zinc-200">{submittedPayload.email}</dd>
+                        </div>
+                        {submittedPayload.company && (
+                          <div>
+                            <dt className="text-xs text-zinc-500">Company</dt>
+                            <dd className="mt-0.5 break-words text-zinc-200">{submittedPayload.company}</dd>
+                          </div>
+                        )}
+                      </dl>
+                    </section>
+                    <section>
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Project</h3>
+                      <dl className="mt-3 space-y-3 text-sm">
+                        <div>
+                          <dt className="text-xs text-zinc-500">Type</dt>
+                          <dd className="mt-0.5 break-words text-zinc-200">{submittedPayload.projectType}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs text-zinc-500">Budget</dt>
+                          <dd className="mt-0.5 text-zinc-200">{submittedPayload.budget}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs text-zinc-500">Timeline</dt>
+                          <dd className="mt-0.5 text-zinc-200">{submittedPayload.timeline}</dd>
+                        </div>
+                      </dl>
+                    </section>
+                  </div>
+                  <section className="mt-6">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Project brief</h3>
+                    <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-zinc-300">
+                      {submittedPayload.description}
+                    </p>
+                  </section>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-500">
+                  <span>Reference <span className="font-mono text-zinc-300">{submittedPayload.enquiryId}</span></span>
+                  <time dateTime={submittedPayload.timestamp}>{new Date(submittedPayload.timestamp).toLocaleString()}</time>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
                   <a
-                    href={mailtoHref}
+                    href={gmailComposeHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-500 transition-colors"
                   >
                     <Mail className="w-4 h-4" />
-                    Send via Email Client
+                    Open Gmail Draft
                   </a>
                   <button
                     onClick={handleCopyBrief}
