@@ -1152,16 +1152,31 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-3">
-                      <h2 className="text-xl font-semibold text-white">Enquiry received</h2>
+                      <h2 className="text-xl font-semibold text-white">Enquiry Prepared</h2>
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-300">
-                        <CheckCircle2 className="h-3.5 w-3.5" /> Submitted
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Ready to send
                       </span>
                     </div>
                     <p className="text-sm text-zinc-400 mt-1 leading-relaxed">
-                      Thanks, {submittedPayload.name}. Your project details are securely recorded.
-                      Our team will follow up using the email address you provided.
+                      Thanks, {submittedPayload.name}. Your enquiry is securely recorded. Open the
+                      prefilled Gmail draft and tap Send to email a copy to PLAYERS.
                     </p>
                   </div>
+                </div>
+
+                <div className="flex flex-col gap-3 rounded-xl border border-indigo-400/20 bg-indigo-400/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-sm leading-relaxed text-zinc-300">
+                    Gmail will open with your enquiry ready. Review it, then tap <span className="font-medium text-white">Send</span>.
+                  </p>
+                  <a
+                    href={gmailComposeHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-500"
+                  >
+                    <Mail className="h-4 w-4" />
+                    Open Gmail to Send
+                  </a>
                 </div>
 
                 <div className="border-y border-white/10 py-5">
@@ -1217,15 +1232,6 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <a
-                    href={gmailComposeHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-500 transition-colors"
-                  >
-                    <Mail className="w-4 h-4" />
-                    Open Gmail Draft
-                  </a>
                   <button
                     onClick={handleCopyBrief}
                     className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-medium text-zinc-200 bg-white/[0.05] hover:bg-white/10 border border-white/10 transition-colors"
@@ -1421,7 +1427,7 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
                     disabled={isSubmitting}
                     className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 transition-colors"
                   >
-                    {isSubmitting ? 'Submitting...' : 'Submit Project Enquiry'}
+                    {isSubmitting ? 'Preparing...' : 'Next'}
                     <Send className="w-4 h-4" />
                   </button>
                 </div>
