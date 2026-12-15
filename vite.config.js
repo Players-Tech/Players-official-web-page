@@ -7,7 +7,7 @@ export default defineConfig(({ mode }) => {
   const apiUrl = env.VITE_API_URL || 'https://players-official-web-page.onrender.com';
   const supabaseUrl = env.VITE_SUPABASE_URL || env.SUPABASE_URL || '';
   const supabasePublishableKey = env.VITE_SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_PUBLISHABLE_KEY || '';
-  const publicSiteUrl = (env.VITE_PUBLIC_SITE_URL || '').replace(/\/$/, '');
+  const publicSiteUrl = (env.VITE_PUBLIC_SITE_URL || 'https://players.webpage77.workers.dev').replace(/\/$/, '');
 
   const seoAssetPlugin = {
     name: 'players-seo-assets',

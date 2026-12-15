@@ -8,15 +8,16 @@ The enquiry form uses the `/api/enquiries` server endpoint, Supabase storage, Re
 
 ## Recommended Deployment Architecture
 
-**Frontend:** Cloudflare Pages
+**Frontend:** Cloudflare Workers Static Assets
 - Build command: `npm run build`
-- Output directory: `dist`
+- Deploy command: `npx wrangler deploy` (or `npm run deploy:frontend`)
+- Static assets: `./dist`, configured in `wrangler.toml`
 - SPA fallback: Wrangler `not_found_handling = "single-page-application"` in `wrangler.toml`
-- Public environment variables: `VITE_PUBLIC_SITE_URL`, `VITE_API_URL`, `VITE_TURNSTILE_SITE_KEY`
-- Workers build command: `npm run build`
-- Workers deploy command: `npx wrangler deploy`
-- Workers static directory: configured as `./dist` in `wrangler.toml` with SPA fallback enabled
+- Build-time variables: `VITE_PUBLIC_SITE_URL=https://players.webpage77.workers.dev`, `VITE_API_URL=https://players-official-web-page.onrender.com`, `VITE_TURNSTILE_SITE_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`
+- Production frontend origin: `https://players.webpage77.workers.dev`
 - Deployed API default: `https://players-official-web-page.onrender.com`
+
+Configure the `VITE_*` values as Cloudflare build variables, because Vite embeds them into the frontend bundle during the build. In the existing Turnstile widget, allow the hostname `players.webpage77.workers.dev` and remove the previous Workers hostname.
 
 **Backend:** Render Node.js Web Service (or Railway/Fly.io)
 - Repository root: `backend`
@@ -24,6 +25,7 @@ The enquiry form uses the `/api/enquiries` server endpoint, Supabase storage, Re
 - Start command: `npm start`
 - Health check: `/api/health`
 - Private environment variables: `FRONTEND_ORIGIN`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `CONTACT_NOTIFICATION_EMAIL`, `TURNSTILE_SECRET_KEY`, `TURNSTILE_ALLOWED_HOSTNAMES`
+- Set `FRONTEND_ORIGIN=https://players.webpage77.workers.dev` and `TURNSTILE_ALLOWED_HOSTNAMES=players.webpage77.workers.dev` in the Render service. Keep the existing `TURNSTILE_SECRET_KEY` secret unchanged.
 
 This architecture is compatible with the existing Express, Supabase, Resend, and React code. Cloudflare Workers would require rewriting Express and Supabase authentication integration and is not needed for the current application.
 
