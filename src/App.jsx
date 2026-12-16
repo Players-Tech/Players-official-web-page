@@ -118,7 +118,7 @@ export default function App() {
   const isAdminRoute = location.pathname.startsWith('/admin');
 
   return (
-    <div className="min-h-screen bg-[#050507] text-white font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200 overflow-x-hidden flex flex-col">
+    <div className="min-h-screen bg-[#09080e] text-white font-sans antialiased selection:bg-violet-500/30 selection:text-violet-100 overflow-x-hidden flex flex-col">
       {!isAdminRoute && <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:left-4 focus:top-4 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-white focus:text-zinc-900"

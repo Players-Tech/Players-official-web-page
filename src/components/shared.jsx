@@ -181,6 +181,25 @@ export function NeuralCanvas() {
  * Guarantees zero broken external image URLs and sharp enterprise aesthetics.
  */
 export function ProjectPreviewVisual({ type }) {
+  if (type === 'arrowide') {
+    return (
+      <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#0b0912] p-5 select-none">
+        <div className="flex items-center justify-between border-b border-white/10 pb-3">
+          <span className="text-xs font-semibold tracking-wide text-violet-200">Arrow IDE</span>
+          <span className="font-mono text-[10px] text-zinc-500">PLAYERS</span>
+        </div>
+        <div className="flex flex-1 items-center justify-center">
+          <div className="text-center">
+            <img src="/favicon.svg" alt="" aria-hidden="true" className="mx-auto h-12 w-12 opacity-90" />
+            <p className="mt-3 text-lg font-semibold text-white">Arrow IDE</p>
+            <p className="mt-1 text-xs text-zinc-500">Integrated development environment</p>
+          </div>
+        </div>
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-violet-400/50 to-transparent" />
+      </div>
+    );
+  }
+
   if (type === 'mathgpt') {
     return (
       <div className="relative w-full h-full bg-[#09090D] p-5 flex flex-col justify-between overflow-hidden select-none">
@@ -355,12 +374,12 @@ export function Navbar({ currentPage, onNavigate }) {
     <header
       className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'bg-[#050507]/85 backdrop-blur-md border-b border-white/10'
-          : 'bg-transparent border-b border-transparent'
+          ? 'bg-[#09080e]/90 backdrop-blur-xl border-b border-white/[0.08]'
+          : 'bg-[#09080e]/55 backdrop-blur-md border-b border-white/[0.04]'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-20">
+        <div className="flex items-center justify-between h-16 sm:h-[4.5rem]">
           {/* Logo */}
           <button
             onClick={() => handleNav('home')}
@@ -380,12 +399,12 @@ export function Navbar({ currentPage, onNavigate }) {
                   onClick={() => handleNav(link.id)}
                   aria-current={active ? 'page' : undefined}
                   className={`relative px-3.5 py-2 text-sm font-medium rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-                    active ? 'text-white' : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
+                    active ? 'text-violet-200' : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                   }`}
                 >
                   {link.label}
                   {active && (
-                    <span className="absolute bottom-0.5 left-3.5 right-3.5 h-0.5 rounded-full bg-gradient-to-r from-indigo-400 to-sky-400" />
+                    <span className="absolute bottom-0.5 left-3.5 right-3.5 h-0.5 rounded-full bg-violet-400" />
                   )}
                 </button>
               );
@@ -396,9 +415,9 @@ export function Navbar({ currentPage, onNavigate }) {
           <div className="hidden lg:flex items-center gap-3">
             <button
               onClick={() => handleNav('contact')}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white rounded-lg bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-sky-500 border border-indigo-400/30 shadow-lg shadow-indigo-500/20 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white rounded-lg bg-violet-600 hover:bg-violet-500 border border-violet-400/30 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
             >
-              Get Started
+              Start a Project
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -418,7 +437,7 @@ export function Navbar({ currentPage, onNavigate }) {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div id="mobile-navigation" className="lg:hidden bg-[#09090D]/95 backdrop-blur-xl border-b border-white/10 px-4 pt-2 pb-6 space-y-1">
+        <div id="mobile-navigation" className="lg:hidden bg-[#100e18]/98 backdrop-blur-xl border-b border-white/10 px-4 pt-2 pb-6 space-y-1">
           {NAV_LINKS.map((link) => {
             const active = currentPage === link.id;
             return (
@@ -428,7 +447,7 @@ export function Navbar({ currentPage, onNavigate }) {
                 aria-current={active ? 'page' : undefined}
                 className={`w-full text-left px-4 py-3 rounded-lg text-base font-medium transition-colors ${
                   active
-                    ? 'bg-indigo-500/15 text-white border border-indigo-500/30'
+                    ? 'bg-violet-500/15 text-white border border-violet-500/30'
                     : 'text-zinc-300 hover:bg-white/5 hover:text-white'
                 }`}
               >
@@ -441,7 +460,7 @@ export function Navbar({ currentPage, onNavigate }) {
               onClick={() => handleNav('contact')}
               className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium text-white rounded-lg bg-indigo-600 hover:bg-indigo-500 transition-colors"
             >
-              Get Started
+              Start a Project
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -452,12 +471,12 @@ export function Navbar({ currentPage, onNavigate }) {
 }
 
 export function Footer({ onNavigate, onCopyEmail }) {
-  const quickServices = SERVICES_DATA.slice(0, 6);
+  const quickServices = SERVICES_DATA.slice(0, 4);
 
   return (
-    <footer className="bg-[#050507] border-t border-white/10 pt-16 pb-10">
+    <footer className="bg-[#09080e] border-t border-white/[0.08] pt-12 pb-8 sm:pt-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-white/10">
           {/* Brand Column */}
           <div className="lg:col-span-4 space-y-4">
             <button onClick={() => onNavigate('home')} className="focus:outline-none">
@@ -468,7 +487,7 @@ export function Footer({ onNavigate, onCopyEmail }) {
             </p>
             <div className="pt-2">
               <div className="text-xs font-mono uppercase tracking-wider text-zinc-500 mb-2">
-                Business Enquiries
+                Business
               </div>
               <div className="inline-flex items-center gap-2 rounded-lg bg-white/[0.03] border border-white/10 px-3 py-2">
                 <Mail className="w-4 h-4 text-indigo-400 shrink-0" />
@@ -492,7 +511,7 @@ export function Footer({ onNavigate, onCopyEmail }) {
 
           {/* Navigation Column */}
           <div className="lg:col-span-2 space-y-3">
-            <h3 className="text-xs font-mono uppercase tracking-wider text-zinc-400">Company</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Explore</h3>
             <ul className="space-y-2.5">
               {NAV_LINKS.map((link) => (
                 <li key={link.id}>
@@ -509,7 +528,7 @@ export function Footer({ onNavigate, onCopyEmail }) {
 
           {/* Services Column */}
           <div className="lg:col-span-3 space-y-3">
-            <h3 className="text-xs font-mono uppercase tracking-wider text-zinc-400">Capabilities</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Services</h3>
             <ul className="space-y-2.5">
               {quickServices.map((service) => (
                 <li key={service.id}>
@@ -526,7 +545,7 @@ export function Footer({ onNavigate, onCopyEmail }) {
 
           {/* Connect Column */}
           <div className="lg:col-span-3 space-y-4">
-            <h3 className="text-xs font-mono uppercase tracking-wider text-zinc-400">Connect</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Follow</h3>
             <p className="text-sm text-zinc-400 leading-relaxed">
               Have an ambitious product or AI initiative in mind? Let&apos;s discuss architecture and execution.
             </p>
@@ -604,6 +623,14 @@ export function ProjectModal({ project, onClose, onNavigate }) {
 
   if (!project) return null;
 
+  const serviceByCategory = {
+    'AI Applications': 'AI Applications & Agents',
+    'Automation Systems': 'Workflow Automation',
+    'SaaS Products': 'SaaS Product Engineering',
+    'Developer Tools': 'Web & Custom Software',
+  };
+  const suggestedService = serviceByCategory[project.category] || 'Web & Custom Software';
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-sm"
@@ -653,7 +680,7 @@ export function ProjectModal({ project, onClose, onNavigate }) {
           </div>
 
           {/* Architecture Highlights */}
-          <div className="space-y-2.5">
+          {project.architecture?.length > 0 && <div className="space-y-2.5">
             <h4 className="text-xs font-mono uppercase tracking-wider text-zinc-400">
               Architecture Highlights
             </h4>
@@ -665,10 +692,10 @@ export function ProjectModal({ project, onClose, onNavigate }) {
                 </li>
               ))}
             </ul>
-          </div>
+          </div>}
 
           {/* Key Features */}
-          <div className="space-y-2.5">
+          {project.features?.length > 0 && <div className="space-y-2.5">
             <h4 className="text-xs font-mono uppercase tracking-wider text-zinc-400">
               Key Capabilities
             </h4>
@@ -682,10 +709,10 @@ export function ProjectModal({ project, onClose, onNavigate }) {
                 </div>
               ))}
             </div>
-          </div>
+          </div>}
 
           {/* Tech Stack */}
-          <div className="space-y-2.5">
+          {project.techStack?.length > 0 && <div className="space-y-2.5">
             <h4 className="text-xs font-mono uppercase tracking-wider text-zinc-400">
               Technology Stack
             </h4>
@@ -699,7 +726,7 @@ export function ProjectModal({ project, onClose, onNavigate }) {
                 </span>
               ))}
             </div>
-          </div>
+          </div>}
 
           {/* Actions */}
           <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
@@ -719,7 +746,7 @@ export function ProjectModal({ project, onClose, onNavigate }) {
             <button
               onClick={() => {
                 onClose();
-                onNavigate('contact', { preselectedService: 'AI Application Development' });
+                onNavigate('contact', { preselectedService: suggestedService });
               }}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-500 transition-colors"
             >

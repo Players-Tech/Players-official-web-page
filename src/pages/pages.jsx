@@ -10,13 +10,17 @@ import {
 import { SocialIcon } from '../components/shared.jsx';
 import {
   COMPANY_INFO, CAPABILITIES, SERVICES_DATA, WHY_CHOOSE_DATA, PROCESS_STEPS,
-  PROJECTS_DATA, SOLUTIONS_DATA, CORE_VALUES,
+  PROJECTS_DATA, SOLUTIONS_DATA,
 } from '../data.js';
-import { PlayersLogo, NeuralCanvas, ProjectPreviewVisual } from '../components/shared.jsx';
+import { PlayersLogo, ProjectPreviewVisual } from '../components/shared.jsx';
 import { apiUrl } from '../lib/api.js';
 
 export function HomePage({ onNavigate, onSelectProject }) {
-  const [featuredProjects, setFeaturedProjects] = useState(PROJECTS_DATA.filter((p) => p.isFeatured));
+  const [featuredProjects, setFeaturedProjects] = useState(
+    PROJECTS_DATA.filter((project) => project.status === 'Featured Project'),
+  );
+  const mathGpt = featuredProjects.find((project) => project.id === 'mathgpt')
+    || PROJECTS_DATA.find((project) => project.id === 'mathgpt');
 
   useEffect(() => {
     let active = true;
@@ -24,7 +28,11 @@ export function HomePage({ onNavigate, onSelectProject }) {
       .then((response) => response.ok ? response.json() : null)
       .then((result) => {
         if (active && result?.data?.length) {
-          setFeaturedProjects(result.data.filter((project) => project.isFeatured));
+          const projectsById = new Map(PROJECTS_DATA.map((project) => [project.id, project]));
+          result.data.forEach((project) => {
+            projectsById.set(project.id, { ...projectsById.get(project.id), ...project });
+          });
+          setFeaturedProjects([...projectsById.values()].filter((project) => project.status === 'Featured Project'));
         }
       })
       .catch(() => undefined);
@@ -34,176 +42,124 @@ export function HomePage({ onNavigate, onSelectProject }) {
   return (
     <div>
       {/* HERO SECTION */}
-      <section className="relative min-h-[88vh] flex items-center pt-24 pb-20 overflow-hidden">
-        {/* Subtle Radial Glows */}
-        <div
-          className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] h-[420px] rounded-full bg-indigo-600/15 blur-[120px] pointer-events-none"
-          aria-hidden="true"
-        />
-        <div
-          className="absolute bottom-0 right-1/4 w-[480px] h-[300px] rounded-full bg-sky-500/10 blur-[110px] pointer-events-none"
-          aria-hidden="true"
-        />
-        {/* Interactive Neural Mesh Canvas */}
-        <NeuralCanvas />
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-          <div className="max-w-4xl mx-auto text-center space-y-8">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-md text-xs font-mono text-indigo-300">
-              <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse" />
-              AI-POWERED TECHNOLOGY & DIGITAL SOLUTIONS
+        <section className="relative overflow-hidden border-b border-white/[0.07] pt-28 pb-20 sm:pt-32 sm:pb-24 lg:min-h-[76vh] lg:flex lg:items-center">
+        <div className="hero-backdrop absolute inset-0 pointer-events-none" aria-hidden="true" />
+        <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
+          <div className="hero-reveal space-y-7 lg:col-span-7">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-violet-200">
+              <span className="h-px w-8 bg-violet-400" />
+              PLAYERS / Product engineering + applied AI
             </div>
-
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-semibold tracking-tight text-white leading-[1.08]">
-              Building the Future with{' '}
-              <span className="bg-gradient-to-r from-indigo-400 via-sky-300 to-violet-400 bg-clip-text text-transparent">
-                Technology &amp; AI.
-              </span>
+            <h1 className="max-w-3xl text-4xl font-semibold leading-[1.08] text-white sm:text-5xl lg:text-6xl">
+              Build what moves you forward.
             </h1>
-
-            <p className="text-base sm:text-lg lg:text-xl text-zinc-400 max-w-2xl mx-auto leading-relaxed">
-              We transform ambitious ideas into powerful digital products through intelligent AI
-              solutions, modern software engineering and innovative technology.
+            <p className="max-w-xl text-base leading-7 text-zinc-300 sm:text-lg">
+              We turn ambitious ideas into useful software, AI products, and digital experiences.
             </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+            <div className="flex flex-col gap-3 pt-1 sm:flex-row">
               <button
                 onClick={() => onNavigate('contact')}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-sm font-medium text-white bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-sky-500 border border-indigo-400/30 shadow-xl shadow-indigo-600/20 transition-all duration-200"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-violet-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-violet-500 focus-visible:ring-2 focus-visible:ring-violet-300"
               >
-                Start Your Project
-                <ArrowRight className="w-4 h-4" />
+                Start a project
+                <ArrowRight className="h-4 w-4" />
               </button>
               <button
-                onClick={() => onNavigate('services')}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-sm font-medium text-zinc-200 bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 backdrop-blur-md transition-all duration-200"
+                onClick={() => onNavigate('projects')}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/15 px-6 text-sm font-medium text-zinc-100 transition-colors hover:border-violet-300/50 hover:bg-white/[0.04]"
               >
-                Explore Our Services
+                View selected work
               </button>
             </div>
+            <p className="pt-2 text-xs text-zinc-500">AI products <span className="px-2 text-violet-400">/</span> Software <span className="px-2 text-violet-400">/</span> Automation</p>
           </div>
-        </div>
-      </section>
 
-      {/* TRUST / CAPABILITIES STRIP */}
-      <section className="border-y border-white/10 bg-[#09090D]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {CAPABILITIES.map((cap) => {
-              const Icon = cap.icon;
-              return (
-                <div
-                  key={cap.title}
-                  className="flex items-start gap-3.5 p-4 rounded-xl bg-white/[0.02] border border-white/[0.06]"
-                >
-                  <div className="p-2.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 shrink-0">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h2 className="text-sm font-semibold text-white">{cap.title}</h2>
-                    <p className="text-xs text-zinc-400 mt-1 leading-relaxed">{cap.subtitle}</p>
-                  </div>
+          {mathGpt && (
+            <button
+              onClick={() => onSelectProject(mathGpt)}
+              className="hero-reveal group relative text-left lg:col-span-5 lg:pl-4"
+              aria-label="View MathGPT project details"
+            >
+              <div className="project-preview-frame aspect-[1.16] overflow-hidden rounded-xl border border-white/10 bg-[#100e18] transition-transform duration-500 group-hover:-translate-y-1">
+                <ProjectPreviewVisual type={mathGpt.visualType} />
+              </div>
+              <div className="mt-4 flex items-center justify-between gap-4 border-t border-white/10 pt-3">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-300">Selected project</p>
+                  <p className="mt-1 text-sm font-medium text-white">MathGPT</p>
                 </div>
-              );
-            })}
-          </div>
+                <ArrowRight className="h-4 w-4 text-violet-300 transition-transform group-hover:translate-x-1" />
+              </div>
+            </button>
+          )}
         </div>
       </section>
 
       {/* ABOUT PLAYERS SECTION */}
-      <section className="py-24 bg-[#050507]">
+      <section className="border-b border-white/[0.07] py-20 sm:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-6 space-y-6">
-              <div className="text-xs font-mono uppercase tracking-widest text-indigo-400">
-                About PLAYERS
-              </div>
-              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white leading-tight">
-                Technology That Moves Ideas Forward.
+          <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
+            <div className="space-y-5 lg:col-span-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-violet-300">About PLAYERS</p>
+              <h2 className="max-w-xl text-3xl font-semibold leading-tight text-white sm:text-4xl">
+                A focused team for ambitious products.
               </h2>
-              <p className="text-zinc-400 leading-relaxed">
-                {COMPANY_INFO.description} We partner with startups, businesses, entrepreneurs, and
-                individuals to build, automate, and scale operations using modern software
-                engineering and practical artificial intelligence.
+              <p className="max-w-xl leading-7 text-zinc-400">
+                We bring product thinking, software engineering, and applied AI together to move ideas from concept to launch.
               </p>
-              <blockquote className="border-l-2 border-indigo-500 pl-4 py-1 text-base sm:text-lg font-medium text-zinc-200 italic">
-                &ldquo;{COMPANY_INFO.philosophy}&rdquo;
-              </blockquote>
               <div className="pt-2">
                 <button
                   onClick={() => onNavigate('about')}
-                  className="inline-flex items-center gap-2 text-sm font-medium text-indigo-400 hover:text-indigo-300 transition-colors"
+                  className="inline-flex items-center gap-2 text-sm font-medium text-violet-300 transition-colors hover:text-white"
                 >
-                  Learn more about our story &amp; approach
+                  More about our approach
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-6 rounded-2xl bg-[#111115] border border-white/10 space-y-3">
-                <div className="text-xs font-mono uppercase tracking-wider text-sky-400">
-                  Our Mission
-                </div>
-                <p className="text-sm text-zinc-300 leading-relaxed">{COMPANY_INFO.mission}</p>
-              </div>
-              <div className="p-6 rounded-2xl bg-[#111115] border border-white/10 space-y-3">
-                <div className="text-xs font-mono uppercase tracking-wider text-violet-400">
-                  Our Approach
-                </div>
-                <p className="text-sm text-zinc-300 leading-relaxed">
-                  Clean architecture, thoughtful UI/UX, and AI-first engineering—built with
-                  maintainable codebases designed to scale from day one.
-                </p>
-              </div>
-              <div className="sm:col-span-2 p-6 rounded-2xl bg-gradient-to-br from-indigo-500/10 via-[#111115] to-sky-500/5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <div className="text-sm font-semibold text-white">
-                    Built for Modern Digital Ambitions
+            <div className="divide-y divide-white/10 border-y border-white/10 lg:col-span-5 lg:col-start-8">
+              {CAPABILITIES.map((cap, index) => {
+                const Icon = cap.icon;
+                return (
+                  <div key={cap.title} className="flex items-center gap-4 py-4">
+                    <span className="w-7 font-mono text-xs text-violet-400">0{index + 1}</span>
+                    <Icon className="h-4 w-4 text-violet-300" aria-hidden="true" />
+                    <span className="text-sm font-medium text-zinc-200">{cap.title}</span>
+                    <span className="ml-auto hidden text-right text-xs text-zinc-500 sm:block">{cap.subtitle}</span>
                   </div>
-                  <p className="text-xs text-zinc-400 mt-1">
-                    From full-stack SaaS platforms to autonomous AI agents and workflow automation.
-                  </p>
-                </div>
-                <button
-                  onClick={() => onNavigate('solutions')}
-                  className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium text-white bg-white/10 hover:bg-white/15 border border-white/10 transition-colors"
-                >
-                  Explore Solutions
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
+                );
+              })}
             </div>
           </div>
         </div>
       </section>
 
       {/* SERVICES OVERVIEW */}
-      <section className="py-24 bg-[#09090D] border-t border-white/10">
+      <section className="py-20 sm:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
             <div className="space-y-3 max-w-2xl">
-              <div className="text-xs font-mono uppercase tracking-widest text-indigo-400">
+              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-violet-300">
                 Services
               </div>
-              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-                End-to-End Engineering &amp; AI Capabilities
+              <h2 className="text-3xl font-semibold text-white sm:text-4xl">
+                The work we do, clearly.
               </h2>
               <p className="text-zinc-400">
-                Comprehensive digital product development—from intelligent AI applications to
-                scalable full-stack software and automation systems.
+                Six connected capabilities. One partner from early decisions through delivery.
               </p>
             </div>
             <button
               onClick={() => onNavigate('services')}
-              className="inline-flex items-center gap-2 text-sm font-medium text-indigo-400 hover:text-indigo-300 transition-colors shrink-0"
+              className="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-violet-300 transition-colors hover:text-white"
             >
-              View all 10 services
+              View all 6 services
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {SERVICES_DATA.map((service) => {
               const Icon = service.icon;
               return (
@@ -218,20 +174,20 @@ export function HomePage({ onNavigate, onSelectProject }) {
                       onNavigate('services', { highlightServiceId: service.id });
                     }
                   }}
-                  className="group p-5 rounded-2xl bg-[#111115] border border-white/10 hover:border-indigo-500/40 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  className="group flex cursor-pointer flex-col justify-between rounded-lg border border-white/[0.08] bg-white/[0.025] p-5 transition-colors duration-200 hover:border-violet-400/40 hover:bg-violet-400/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
                 >
                   <div>
-                    <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 group-hover:bg-indigo-500/15 group-hover:border-indigo-500/30 flex items-center justify-center text-indigo-400 mb-4 transition-colors">
+                    <div className="mb-4 flex h-9 w-9 items-center justify-center rounded-lg border border-violet-400/20 bg-violet-400/[0.08] text-violet-300 transition-colors group-hover:bg-violet-400/[0.14]">
                       <Icon className="w-5 h-5" />
                     </div>
-                    <h3 className="text-base font-semibold text-white group-hover:text-indigo-200 transition-colors">
+                    <h3 className="text-base font-semibold text-white transition-colors group-hover:text-violet-200">
                       {service.title}
                     </h3>
                     <p className="text-xs text-zinc-400 mt-2 leading-relaxed line-clamp-3">
                       {service.shortDesc}
                     </p>
                   </div>
-                  <div className="mt-5 pt-3 border-t border-white/[0.06] flex items-center text-xs font-medium text-indigo-400 group-hover:text-sky-300 transition-colors">
+                  <div className="mt-5 flex items-center border-t border-white/[0.07] pt-3 text-xs font-medium text-violet-300 transition-colors group-hover:text-white">
                     Learn More
                     <ArrowRight className="w-3.5 h-3.5 ml-1 group-hover:translate-x-0.5 transition-transform" />
                   </div>
@@ -243,34 +199,31 @@ export function HomePage({ onNavigate, onSelectProject }) {
       </section>
 
       {/* WHY CHOOSE PLAYERS */}
-      <section className="py-24 bg-[#050507] border-t border-white/10">
+      <section className="border-y border-white/[0.07] py-20 sm:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-14 space-y-3">
-            <div className="text-xs font-mono uppercase tracking-widest text-sky-400">
+          <div className="mb-12 max-w-2xl space-y-3">
+            <div className="text-xs font-semibold uppercase tracking-[0.12em] text-violet-300">
               Why PLAYERS
             </div>
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-              Engineered for Reliability, Speed &amp; Scale
+            <h2 className="text-3xl font-semibold text-white sm:text-4xl">
+              A good partner makes the work clearer.
             </h2>
-            <p className="text-zinc-400">
-              We combine modern software architecture with pragmatic AI engineering to deliver
-              digital products you can trust.
+            <p className="max-w-xl text-zinc-400">
+              Practical technology, strong engineering, and direct collaboration at every step.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             {WHY_CHOOSE_DATA.map((item) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.title}
-                  className="p-6 rounded-2xl bg-[#111115] border border-white/10 hover:border-white/20 transition-colors space-y-3"
+                  className="space-y-4 border-t border-white/10 pt-5"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400">
-                    <Icon className="w-5 h-5" />
-                  </div>
+                  <Icon className="h-5 w-5 text-violet-300" aria-hidden="true" />
                   <h3 className="text-lg font-semibold text-white">{item.title}</h3>
-                  <p className="text-sm text-zinc-400 leading-relaxed">{item.description}</p>
+                  <p className="max-w-sm text-sm leading-6 text-zinc-400">{item.description}</p>
                 </div>
               );
             })}
@@ -279,38 +232,28 @@ export function HomePage({ onNavigate, onSelectProject }) {
       </section>
 
       {/* DEVELOPMENT PROCESS */}
-      <section className="py-24 bg-[#09090D] border-t border-white/10">
+      <section className="py-20 sm:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
-            <div className="text-xs font-mono uppercase tracking-widest text-violet-400">
-              Methodology
+          <div className="mb-12 max-w-2xl space-y-3">
+            <div className="text-xs font-semibold uppercase tracking-[0.12em] text-violet-300">
+              Process
             </div>
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-              Our Development Process
+            <h2 className="text-3xl font-semibold text-white sm:text-4xl">
+              From first conversation to launch.
             </h2>
-            <p className="text-zinc-400">
-              A disciplined, transparent 6-stage lifecycle designed to move your idea from concept
-              to a resilient production product.
-            </p>
+            <p className="text-zinc-400">A focused, collaborative path with clear milestones.</p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
-            {PROCESS_STEPS.map((item, idx) => (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {PROCESS_STEPS.map((item) => (
               <div
                 key={item.step}
-                className="relative p-5 rounded-2xl bg-[#111115] border border-white/10 flex flex-col justify-between"
+                className="border-t border-white/10 pt-5"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-xs font-mono font-semibold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded-md">
-                      {item.step}
-                    </span>
-                    {idx < PROCESS_STEPS.length - 1 && (
-                      <ChevronRight className="hidden lg:block w-4 h-4 text-zinc-600" />
-                    )}
-                  </div>
-                  <h3 className="text-base font-semibold text-white mb-2">{item.title}</h3>
-                  <p className="text-xs text-zinc-400 leading-relaxed">{item.description}</p>
+                  <span className="font-mono text-xs text-violet-300">{item.step}</span>
+                  <h3 className="mb-2 mt-4 text-base font-semibold text-white">{item.title}</h3>
+                  <p className="text-sm leading-6 text-zinc-400">{item.description}</p>
                 </div>
               </div>
             ))}
@@ -323,20 +266,19 @@ export function HomePage({ onNavigate, onSelectProject }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
             <div className="space-y-3 max-w-2xl">
-              <div className="text-xs font-mono uppercase tracking-widest text-indigo-400">
-                Portfolio
+              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-violet-300">
+                Selected work
               </div>
-              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-                Featured &amp; Demonstration Projects
+              <h2 className="text-3xl font-semibold text-white sm:text-4xl">
+                Built with purpose.
               </h2>
               <p className="text-zinc-400">
-                Explore MathGPT alongside clearly labelled demonstration architectures that showcase
-                our engineering standards.
+                Explore MathGPT and Arrow IDE, alongside clearly labelled demonstrations.
               </p>
             </div>
             <button
               onClick={() => onNavigate('projects')}
-              className="inline-flex items-center gap-2 text-sm font-medium text-indigo-400 hover:text-indigo-300 transition-colors shrink-0"
+              className="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-violet-300 transition-colors hover:text-white"
             >
               Explore full portfolio
               <ArrowRight className="w-4 h-4" />
@@ -347,9 +289,9 @@ export function HomePage({ onNavigate, onSelectProject }) {
             {featuredProjects.map((project) => (
               <div
                 key={project.id}
-                className="group rounded-2xl bg-[#111115] border border-white/10 hover:border-indigo-500/40 overflow-hidden transition-all duration-200 flex flex-col"
+                className="group flex flex-col overflow-hidden rounded-lg border border-white/[0.08] bg-white/[0.025] transition-colors duration-200 hover:border-violet-400/40"
               >
-                <div className="h-48 border-b border-white/10">
+                <div className="h-48 border-b border-white/[0.08]">
                   <ProjectPreviewVisual type={project.visualType} />
                 </div>
                 <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
@@ -358,7 +300,7 @@ export function HomePage({ onNavigate, onSelectProject }) {
                       <span
                         className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono border ${
                           project.status === 'Featured Project'
-                            ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+                            ? 'bg-violet-500/15 text-violet-200 border-violet-400/30'
                             : 'bg-white/5 text-zinc-400 border-white/10'
                         }`}
                       >
@@ -366,7 +308,7 @@ export function HomePage({ onNavigate, onSelectProject }) {
                       </span>
                       <span className="text-xs font-mono text-zinc-500">{project.category}</span>
                     </div>
-                    <h3 className="text-xl font-semibold text-white group-hover:text-indigo-200 transition-colors">
+                    <h3 className="text-xl font-semibold text-white transition-colors group-hover:text-violet-200">
                       {project.title}
                     </h3>
                     <p className="text-sm text-zinc-400 leading-relaxed">{project.shortDesc}</p>
@@ -385,7 +327,7 @@ export function HomePage({ onNavigate, onSelectProject }) {
                     </div>
                     <button
                       onClick={() => onSelectProject(project)}
-                      className="inline-flex items-center gap-2 text-sm font-medium text-white hover:text-indigo-300 transition-colors"
+                      className="inline-flex items-center gap-2 text-sm font-medium text-white transition-colors hover:text-violet-300"
                     >
                       View Project
                       <ArrowRight className="w-4 h-4" />
@@ -399,27 +341,20 @@ export function HomePage({ onNavigate, onSelectProject }) {
       </section>
 
       {/* FINAL CTA SECTION */}
-      <section className="py-24 bg-[#09090D] border-t border-white/10">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative rounded-3xl bg-gradient-to-br from-indigo-600/20 via-[#111115] to-sky-500/15 border border-white/15 p-10 sm:p-16 text-center overflow-hidden">
-            <div className="relative z-10 space-y-6 max-w-2xl mx-auto">
-              <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight text-white">
-                Have an Idea? Let&apos;s Build It.
-              </h2>
-              <p className="text-base sm:text-lg text-zinc-300">
-                Your next big idea deserves the right technology and execution.
-              </p>
-              <div className="pt-2">
-                <button
-                  onClick={() => onNavigate('contact')}
-                  className="inline-flex items-center gap-2 px-8 py-4 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 border border-indigo-400/30 shadow-xl shadow-indigo-600/25 transition-all"
-                >
-                  Let&apos;s Talk
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
+      <section className="border-t border-white/[0.07] py-16 sm:py-20">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 sm:px-6 md:flex-row md:items-end md:justify-between lg:px-8">
+          <div className="max-w-2xl space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-violet-300">Have a project in mind?</p>
+            <h2 className="text-3xl font-semibold text-white sm:text-4xl">Let&apos;s make it real.</h2>
+            <p className="text-zinc-400">Tell us what you&apos;re working on. We&apos;ll help you find the right next step.</p>
           </div>
+          <button
+            onClick={() => onNavigate('contact')}
+            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-violet-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-violet-500"
+          >
+            Talk to PLAYERS
+            <ArrowRight className="h-4 w-4" />
+          </button>
         </div>
       </section>
     </div>
@@ -431,149 +366,65 @@ export function HomePage({ onNavigate, onSelectProject }) {
  */
 export function AboutPage({ onNavigate }) {
   return (
-    <div className="pt-28 pb-24">
-      {/* Header */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 border-b border-white/10">
+    <div className="pt-28 pb-20 sm:pb-24">
+      <header className="mx-auto max-w-7xl border-b border-white/[0.08] px-4 pb-14 sm:px-6 lg:px-8">
         <div className="max-w-3xl space-y-5">
-          <div className="text-xs font-mono uppercase tracking-widest text-indigo-400">
-            About PLAYERS
-          </div>
-          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-white leading-tight">
-            Engineering Intelligent Digital Products That Move Ideas Forward.
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-violet-300">About PLAYERS</p>
+          <h1 className="text-4xl font-semibold leading-tight text-white sm:text-5xl">
+            Technology should make progress practical.
           </h1>
-          <p className="text-lg text-zinc-400 leading-relaxed">
-            {COMPANY_INFO.description} We exist to bridge the gap between ambitious concepts and
-            production-grade software powered by modern engineering and AI.
+          <p className="max-w-2xl text-base leading-7 text-zinc-400 sm:text-lg">
+            {COMPANY_INFO.description}
           </p>
         </div>
+      </header>
+
+      <section className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
+        <div className="space-y-4 lg:col-span-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-violet-300">Our mission</p>
+          <h2 className="text-2xl font-semibold text-white sm:text-3xl">Make good technology useful to more people.</h2>
+          <p className="leading-7 text-zinc-400">{COMPANY_INFO.mission}</p>
+        </div>
+        <div className="space-y-5 border-t border-white/10 pt-5 lg:col-span-5 lg:col-start-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-violet-300">Our approach</p>
+          <p className="text-lg leading-8 text-zinc-200">{COMPANY_INFO.philosophy}</p>
+          <p className="leading-7 text-zinc-400">We combine product design, software engineering, and applied AI around the needs of each project.</p>
+        </div>
       </section>
 
-      {/* Our Story & Philosophy */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-b border-white/10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          <div className="lg:col-span-5 space-y-4">
-            <h2 className="text-2xl sm:text-3xl font-semibold text-white">Our Story</h2>
-            <p className="text-zinc-400 leading-relaxed">
-              PLAYERS was founded with a straightforward conviction: advanced software engineering
-              and artificial intelligence should not be reserved solely for tech giants. Individuals,
-              startups, and growing businesses deserve the same caliber of architecture, design
-              precision, and intelligent automation.
-            </p>
-            <p className="text-zinc-400 leading-relaxed">
-              By combining full-stack craftsmanship with applied AI, we help builders turn complex
-              challenges into clean, scalable digital products.
-            </p>
+      <section className="border-y border-white/[0.08] bg-white/[0.015] py-14 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-9 max-w-2xl space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-violet-300">What guides us</p>
+            <h2 className="text-2xl font-semibold text-white sm:text-3xl">Good work, without the noise.</h2>
           </div>
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div className="p-6 rounded-2xl bg-[#111115] border border-white/10 space-y-3">
-              <div className="text-xs font-mono uppercase tracking-wider text-indigo-400">
-                Mission
-              </div>
-              <h3 className="text-lg font-semibold text-white">Accessible Innovation</h3>
-              <p className="text-sm text-zinc-400 leading-relaxed">{COMPANY_INFO.mission}</p>
-            </div>
-            <div className="p-6 rounded-2xl bg-[#111115] border border-white/10 space-y-3">
-              <div className="text-xs font-mono uppercase tracking-wider text-sky-400">Vision</div>
-              <h3 className="text-lg font-semibold text-white">AI-Native Future</h3>
-              <p className="text-sm text-zinc-400 leading-relaxed">
-                To become a trusted global technology partner recognized for building thoughtful,
-                reliable, and transformative AI-powered digital products.
-              </p>
-            </div>
-            <div className="sm:col-span-2 p-6 rounded-2xl bg-gradient-to-r from-indigo-500/10 to-sky-500/10 border border-white/10">
-              <div className="text-xs font-mono uppercase tracking-wider text-zinc-400 mb-2">
-                Technology-Driven Philosophy
-              </div>
-              <p className="text-lg font-medium text-white">
-                &ldquo;{COMPANY_INFO.philosophy}&rdquo;
-              </p>
-            </div>
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
+            {WHY_CHOOSE_DATA.map((principle) => {
+              const Icon = principle.icon;
+              return (
+                <article key={principle.title} className="space-y-3 border-t border-white/10 pt-5">
+                  <Icon className="h-5 w-5 text-violet-300" aria-hidden="true" />
+                  <h3 className="font-semibold text-white">{principle.title}</h3>
+                  <p className="text-sm leading-6 text-zinc-400">{principle.description}</p>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Core Values */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-b border-white/10">
-        <div className="max-w-2xl mb-12 space-y-2">
-          <div className="text-xs font-mono uppercase tracking-widest text-sky-400">Principles</div>
-          <h2 className="text-2xl sm:text-3xl font-semibold text-white">Our Core Values</h2>
+      <section className="mx-auto flex max-w-7xl flex-col gap-5 px-4 pt-14 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+        <div>
+          <h2 className="text-2xl font-semibold text-white">Have something in mind?</h2>
+          <p className="mt-2 text-zinc-400">Let&apos;s work out the right next step.</p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {CORE_VALUES.map((val, idx) => (
-            <div
-              key={val.title}
-              className="p-6 rounded-2xl bg-[#111115] border border-white/10 space-y-3"
-            >
-              <div className="text-xs font-mono text-indigo-400">0{idx + 1}</div>
-              <h3 className="text-lg font-semibold text-white">{val.title}</h3>
-              <p className="text-sm text-zinc-400 leading-relaxed">{val.description}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Multidisciplinary Team & Engineering Culture (Honest, no invented bios) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20">
-        <div className="rounded-3xl bg-[#111115] border border-white/10 p-8 sm:p-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-5 space-y-4">
-              <div className="text-xs font-mono uppercase tracking-widest text-violet-400">
-                Team &amp; Culture
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-semibold text-white">
-                Multidisciplinary Engineering &amp; Product Craft
-              </h2>
-              <p className="text-sm text-zinc-400 leading-relaxed">
-                PLAYERS operates as a focused, builder-first technology studio. Rather than bloated
-                agency layers, every project is driven directly by engineering, AI, and product
-                design disciplines working in tight collaboration.
-              </p>
-              <button
-                onClick={() => onNavigate('contact')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-500 transition-colors"
-              >
-                Work With Us
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {[
-                {
-                  title: 'AI & Applied Intelligence',
-                  desc: 'LLM workflows, RAG systems, autonomous agents, and structured evaluation.',
-                  icon: Brain,
-                },
-                {
-                  title: 'Full-Stack Architecture',
-                  desc: 'Type-safe React, TypeScript, Node.js, Python, and cloud-native databases.',
-                  icon: Code2,
-                },
-                {
-                  title: 'Product & Interface Design',
-                  desc: 'Minimal, accessible design systems crafted for speed and visual clarity.',
-                  icon: Palette,
-                },
-                {
-                  title: 'Automation & Integration',
-                  desc: 'Event-driven pipelines, resilient APIs, and seamless backend connectivity.',
-                  icon: Workflow,
-                },
-              ].map((pillar) => {
-                const Icon = pillar.icon;
-                return (
-                  <div
-                    key={pillar.title}
-                    className="p-5 rounded-xl bg-white/[0.03] border border-white/10 space-y-2"
-                  >
-                    <Icon className="w-5 h-5 text-indigo-400" />
-                    <h3 className="text-sm font-semibold text-white">{pillar.title}</h3>
-                    <p className="text-xs text-zinc-400 leading-relaxed">{pillar.desc}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+        <button
+          onClick={() => onNavigate('contact')}
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-violet-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-violet-500"
+        >
+          Talk to PLAYERS
+          <ArrowRight className="h-4 w-4" />
+        </button>
       </section>
     </div>
   );
@@ -584,7 +435,7 @@ export function AboutPage({ onNavigate }) {
  */
 export function ServicesPage({ onNavigate, highlightServiceId }) {
   const [activeCategory, setActiveCategory] = useState('All');
-  const categories = ['All', 'Engineering', 'AI & Automation', 'Product & Design', 'Strategy'];
+  const categories = ['All', 'Engineering', 'AI & Automation', 'Product Engineering'];
 
   useEffect(() => {
     if (highlightServiceId) {
@@ -604,32 +455,26 @@ export function ServicesPage({ onNavigate, highlightServiceId }) {
   }, [activeCategory]);
 
   return (
-    <div className="pt-28 pb-24">
+    <div className="pt-28 pb-20 sm:pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="max-w-3xl space-y-4 mb-12">
-          <div className="text-xs font-mono uppercase tracking-widest text-indigo-400">
-            Our Services
-          </div>
-          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-white">
-            Technology &amp; AI Services Built for Modern Execution
-          </h1>
-          <p className="text-lg text-zinc-400 leading-relaxed">
-            Explore our 10 core capabilities spanning full-stack software engineering, applied AI,
-            intelligent automation, and digital product design.
+        <div className="mb-10 max-w-3xl space-y-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-violet-300">Services</p>
+          <h1 className="text-4xl font-semibold text-white sm:text-5xl">Build the right thing, the right way.</h1>
+          <p className="max-w-2xl leading-7 text-zinc-400">
+            Product strategy, software engineering, and applied AI for ideas ready to move forward.
           </p>
         </div>
 
-        {/* Category Filter */}
-        <div className="flex flex-wrap gap-2 mb-12 pb-6 border-b border-white/10">
+        <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter services by category">
           {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`px-4 py-2 rounded-lg text-xs font-medium transition-colors ${
+              aria-pressed={activeCategory === cat}
+              className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
                 activeCategory === cat
-                  ? 'bg-indigo-600 text-white border border-indigo-400/30'
-                  : 'bg-white/[0.04] text-zinc-400 hover:text-white border border-white/10'
+                  ? 'border-violet-400/40 bg-violet-500/15 text-violet-100'
+                  : 'border-white/10 text-zinc-400 hover:border-white/20 hover:text-white'
               }`}
             >
               {cat}
@@ -637,8 +482,7 @@ export function ServicesPage({ onNavigate, highlightServiceId }) {
           ))}
         </div>
 
-        {/* Detailed Service Cards */}
-        <div className="space-y-8">
+        <div className="divide-y divide-white/10 border-y border-white/10">
           {filteredServices.map((service, index) => {
             const Icon = service.icon;
             const isHighlighted = highlightServiceId === service.id;
@@ -646,87 +490,40 @@ export function ServicesPage({ onNavigate, highlightServiceId }) {
               <article
                 key={service.id}
                 id={`service-${service.id}`}
-                className={`rounded-2xl bg-[#111115] border p-6 sm:p-8 transition-all ${
-                  isHighlighted
-                    ? 'border-indigo-500 ring-1 ring-indigo-500/40'
-                    : 'border-white/10 hover:border-white/20'
-                }`}
+                className={`py-7 sm:py-9 transition-colors ${isHighlighted ? 'bg-violet-500/[0.06]' : ''}`}
               >
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                  {/* Left: Overview */}
-                  <div className="lg:col-span-5 space-y-4">
+                <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12 md:gap-8">
+                  <div className="space-y-3 md:col-span-5">
                     <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
-                        <Icon className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
-                          {String(index + 1).padStart(2, '0')} • {service.category}
-                        </div>
-                        <h2 className="text-xl sm:text-2xl font-semibold text-white">
-                          {service.title}
-                        </h2>
-                      </div>
+                      <Icon className="h-5 w-5 shrink-0 text-violet-300" aria-hidden="true" />
+                      <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">
+                        {String(index + 1).padStart(2, '0')} <span className="px-1.5 text-violet-400">/</span> {service.category}
+                      </p>
                     </div>
-                    <p className="text-sm text-zinc-400 leading-relaxed">{service.detailedDesc}</p>
-                    <div className="pt-2">
-                      <button
-                        onClick={() =>
-                          onNavigate('contact', { preselectedService: service.title })
-                        }
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-500 transition-colors"
-                      >
-                        Discuss This Service
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
-                    </div>
+                    <h2 className="text-xl font-semibold text-white sm:text-2xl">{service.title}</h2>
+                    <p className="max-w-lg text-sm leading-6 text-zinc-400">{service.shortDesc}</p>
                   </div>
 
-                  {/* Right: Benefits, Features & Stack */}
-                  <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div className="space-y-3">
-                      <h3 className="text-xs font-mono uppercase tracking-wider text-sky-400">
-                        Business Benefits
-                      </h3>
-                      <ul className="space-y-2">
-                        {service.benefits.map((b, i) => (
-                          <li key={i} className="flex items-start gap-2 text-sm text-zinc-300">
-                            <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
-                            <span>{b}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                  <div className="space-y-4 md:col-span-5">
+                    <ul className="space-y-2">
+                      {service.features.map((feature) => (
+                        <li key={feature} className="flex items-start gap-2.5 text-sm text-zinc-300">
+                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-violet-300" aria-hidden="true" />
+                          <span>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="text-xs text-zinc-500">{service.techStack.slice(0, 4).join(' · ')}</p>
+                  </div>
 
-                    <div className="space-y-3">
-                      <h3 className="text-xs font-mono uppercase tracking-wider text-violet-400">
-                        Key Features
-                      </h3>
-                      <ul className="space-y-2">
-                        {service.features.map((f, i) => (
-                          <li key={i} className="flex items-start gap-2 text-sm text-zinc-300">
-                            <ChevronRight className="w-4 h-4 text-violet-400 shrink-0 mt-0.5" />
-                            <span>{f}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="sm:col-span-2 pt-4 border-t border-white/10">
-                      <div className="text-xs font-mono uppercase tracking-wider text-zinc-500 mb-2.5">
-                        Relevant Technology Stack
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {service.techStack.map((tech) => (
-                          <span
-                            key={tech}
-                            className="px-2.5 py-1 rounded-md text-xs font-mono bg-white/[0.04] text-zinc-300 border border-white/10"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
+                  <div className="md:col-span-2 md:justify-self-end">
+                    <button
+                      onClick={() => onNavigate('contact', { preselectedService: service.title })}
+                      className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 px-4 text-sm font-medium text-white transition-colors hover:border-violet-300/50 hover:bg-violet-500/10"
+                    >
+                      Discuss
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
               </article>
@@ -747,22 +544,15 @@ export function SolutionsPage({ onNavigate }) {
   const ActiveIcon = activeSolution.icon;
 
   return (
-    <div className="pt-28 pb-24">
+    <div className="pt-28 pb-20 sm:pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="max-w-3xl space-y-4 mb-12">
-          <div className="text-xs font-mono uppercase tracking-widest text-sky-400">Solutions</div>
-          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-white">
-            Tailored Technology Solutions for Every Stage of Growth
-          </h1>
-          <p className="text-lg text-zinc-400 leading-relaxed">
-            Whether you are validating an early startup concept, automating an established business,
-            or building a personal AI tool, PLAYERS adapts engineering execution to your goals.
-          </p>
+        <div className="mb-10 max-w-3xl space-y-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-violet-300">Solutions</p>
+          <h1 className="text-4xl font-semibold text-white sm:text-5xl">The right support for your next stage.</h1>
+          <p className="max-w-2xl leading-7 text-zinc-400">Choose the context that sounds most like yours. We&apos;ll shape the work around it.</p>
         </div>
 
-        {/* Interactive Segment Selector */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-10">
+        <div className="mb-8 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6" role="tablist" aria-label="Choose a solution audience">
           {SOLUTIONS_DATA.map((sol) => {
             const Icon = sol.icon;
             const active = sol.id === selectedId;
@@ -770,83 +560,50 @@ export function SolutionsPage({ onNavigate }) {
               <button
                 key={sol.id}
                 onClick={() => setSelectedId(sol.id)}
-                className={`p-4 rounded-xl border text-left transition-all flex flex-col gap-2.5 ${
+                role="tab"
+                aria-selected={active}
+                className={`flex min-h-14 items-center gap-2 rounded-lg border px-3 py-3 text-left transition-colors ${
                   active
-                    ? 'bg-indigo-600/15 border-indigo-500 text-white'
-                    : 'bg-[#111115] border-white/10 text-zinc-400 hover:text-white hover:border-white/20'
+                    ? 'border-violet-400/40 bg-violet-500/15 text-white'
+                    : 'border-white/10 text-zinc-400 hover:border-white/20 hover:text-white'
                 }`}
               >
-                <Icon className={`w-5 h-5 ${active ? 'text-indigo-400' : 'text-zinc-500'}`} />
-                <span className="text-xs sm:text-sm font-medium leading-snug">{sol.title}</span>
+                <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-violet-300' : 'text-zinc-500'}`} aria-hidden="true" />
+                <span className="text-xs font-medium leading-snug sm:text-sm">{sol.title}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Active Solution Detail Panel */}
-        <div className="rounded-3xl bg-[#111115] border border-white/10 p-6 sm:p-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-            <div className="lg:col-span-5 space-y-5">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
-                <ActiveIcon className="w-6 h-6" />
-              </div>
-              <div>
-                <h2 className="text-2xl sm:text-3xl font-semibold text-white">
-                  Solutions for {activeSolution.title}
-                </h2>
-                <p className="text-indigo-300 text-sm font-medium mt-1">
-                  {activeSolution.tagline}
-                </p>
-              </div>
-              <p className="text-sm text-zinc-400 leading-relaxed">{activeSolution.howWeHelp}</p>
-              <div className="pt-2">
-                <button
-                  onClick={() =>
-                    onNavigate('contact', {
-                      preselectedService: activeSolution.recommendedService,
-                    })
-                  }
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-500 transition-colors"
-                >
-                  Start a {activeSolution.title} Project
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
+        <section className="grid grid-cols-1 gap-10 border-y border-white/10 py-8 sm:py-10 lg:grid-cols-12" role="tabpanel">
+          <div className="space-y-5 lg:col-span-5">
+            <ActiveIcon className="h-5 w-5 text-violet-300" aria-hidden="true" />
+            <div>
+              <p className="text-sm font-medium text-violet-200">{activeSolution.tagline}</p>
+              <h2 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">For {activeSolution.title}</h2>
             </div>
-
-            <div className="lg:col-span-7 space-y-6">
-              <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/10 space-y-3">
-                <h3 className="text-xs font-mono uppercase tracking-wider text-sky-400">
-                  Technological Challenges We Solve
-                </h3>
-                <ul className="space-y-2.5">
-                  {activeSolution.challenges.map((ch, i) => (
-                    <li key={i} className="flex items-start gap-2.5 text-sm text-zinc-300">
-                      <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
-                      <span>{ch}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/10 space-y-3">
-                <h3 className="text-xs font-mono uppercase tracking-wider text-violet-400">
-                  Typical Deliverables &amp; Capabilities
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {activeSolution.deliverables.map((del) => (
-                    <div
-                      key={del}
-                      className="px-3.5 py-2.5 rounded-lg bg-[#16161B] border border-white/10 text-xs font-medium text-zinc-200"
-                    >
-                      {del}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+            <p className="max-w-xl leading-7 text-zinc-400">{activeSolution.howWeHelp}</p>
+            <button
+              onClick={() => onNavigate('contact', { preselectedService: activeSolution.recommendedService })}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-violet-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-violet-500"
+            >
+              Discuss your project
+              <ArrowRight className="h-4 w-4" />
+            </button>
           </div>
-        </div>
+
+          <div className="space-y-4 lg:col-span-5 lg:col-start-8">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-500">Possible focus areas</h3>
+            <ul className="divide-y divide-white/10 border-y border-white/10">
+              {activeSolution.deliverables.map((deliverable, index) => (
+                <li key={deliverable} className="flex items-center gap-4 py-3 text-sm text-zinc-200">
+                  <span className="font-mono text-xs text-violet-300">0{index + 1}</span>
+                  {deliverable}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
       </div>
     </div>
   );
@@ -865,7 +622,13 @@ export function ProjectsPage({ onSelectProject }) {
     fetch(apiUrl('/api/projects'))
       .then((response) => response.ok ? response.json() : null)
       .then((result) => {
-        if (active && result?.data?.length) setProjects(result.data);
+        if (active && result?.data?.length) {
+          const projectsById = new Map(PROJECTS_DATA.map((project) => [project.id, project]));
+          result.data.forEach((project) => {
+            projectsById.set(project.id, { ...projectsById.get(project.id), ...project });
+          });
+          setProjects([...projectsById.values()]);
+        }
       })
       .catch(() => undefined);
     return () => { active = false; };
@@ -878,6 +641,7 @@ export function ProjectsPage({ onSelectProject }) {
     'SaaS Products',
     'Automation Systems',
     'Custom Software',
+    'Developer Tools',
   ];
 
   const filteredProjects = useMemo(() => {
@@ -894,19 +658,13 @@ export function ProjectsPage({ onSelectProject }) {
   }, [projects, selectedCategory, searchQuery]);
 
   return (
-    <div className="pt-28 pb-24">
+    <div className="pt-28 pb-20 sm:pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="max-w-3xl space-y-4 mb-10">
-          <div className="text-xs font-mono uppercase tracking-widest text-indigo-400">
-            Projects &amp; Portfolio
-          </div>
-          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-white">
-            Featured Work &amp; Demonstration Architectures
-          </h1>
-          <p className="text-lg text-zinc-400 leading-relaxed">
-            Explore MathGPT and our clearly labelled demonstration projects illustrating how
-            PLAYERS engineers AI applications, SaaS platforms, and automation systems.
+        <div className="mb-9 max-w-3xl space-y-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-violet-300">Projects</p>
+          <h1 className="text-4xl font-semibold text-white sm:text-5xl">Selected work.</h1>
+          <p className="max-w-2xl leading-7 text-zinc-400">
+            Explore MathGPT and a set of clearly labelled demonstrations across software, AI, and automation.
           </p>
         </div>
 
@@ -919,8 +677,8 @@ export function ProjectsPage({ onSelectProject }) {
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors ${
                   selectedCategory === cat
-                    ? 'bg-indigo-600 text-white border border-indigo-400/30'
-                    : 'bg-white/[0.04] text-zinc-400 hover:text-white border border-white/10'
+                    ? 'border-violet-400/30 bg-violet-500/15 text-violet-100'
+                    : 'border-white/10 bg-white/[0.025] text-zinc-400 hover:text-white'
                 }`}
               >
                 {cat}
@@ -960,9 +718,9 @@ export function ProjectsPage({ onSelectProject }) {
             {filteredProjects.map((project) => (
               <div
                 key={project.id}
-                className="group rounded-2xl bg-[#111115] border border-white/10 hover:border-indigo-500/40 overflow-hidden transition-all flex flex-col"
+                className="group flex flex-col overflow-hidden rounded-lg border border-white/[0.08] bg-white/[0.025] transition-colors hover:border-violet-400/40"
               >
-                <div className="h-44 border-b border-white/10">
+                <div className="h-44 border-b border-white/[0.08]">
                   <ProjectPreviewVisual type={project.visualType} />
                 </div>
                 <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
@@ -971,7 +729,7 @@ export function ProjectsPage({ onSelectProject }) {
                       <span
                         className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono border ${
                           project.status === 'Featured Project'
-                            ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+                            ? 'bg-violet-500/15 text-violet-200 border-violet-400/30'
                             : 'bg-white/5 text-zinc-400 border-white/10'
                         }`}
                       >
@@ -981,7 +739,7 @@ export function ProjectsPage({ onSelectProject }) {
                         {project.category}
                       </span>
                     </div>
-                    <h2 className="text-lg font-semibold text-white group-hover:text-indigo-200 transition-colors">
+                    <h2 className="text-lg font-semibold text-white transition-colors group-hover:text-violet-200">
                       {project.title}
                     </h2>
                     <p className="text-sm text-zinc-400 leading-relaxed">{project.shortDesc}</p>
@@ -1000,7 +758,7 @@ export function ProjectsPage({ onSelectProject }) {
                     </div>
                     <button
                       onClick={() => onSelectProject(project)}
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium text-white bg-white/[0.05] hover:bg-indigo-600 border border-white/10 hover:border-indigo-500 transition-colors"
+                      className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-4 text-sm font-medium text-white transition-colors hover:border-violet-400/40 hover:bg-violet-500/15"
                     >
                       Inspect Project Details
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -1024,7 +782,7 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
     name: '',
     email: '',
     company: '',
-    projectType: preselectedService || 'AI Application Development',
+    projectType: preselectedService || 'AI Applications & Agents',
     budget: '$5,000 – $15,000',
     timeline: '1 – 3 Months',
     description: '',
@@ -1150,16 +908,13 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
     || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
   return (
-    <div className="pt-28 pb-24">
+    <div className="pt-28 pb-20 sm:pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl space-y-4 mb-12">
-          <div className="text-xs font-mono uppercase tracking-widest text-indigo-400">Contact</div>
-          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-white">
-            Start a Conversation With PLAYERS
-          </h1>
-          <p className="text-lg text-zinc-400 leading-relaxed">
-            Tell us about your idea, technical requirements, or automation goals. We&apos;ll help
-            you map out the right architecture and execution plan.
+        <div className="mb-10 max-w-3xl space-y-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-violet-300">Contact</p>
+          <h1 className="text-4xl font-semibold text-white sm:text-5xl">Tell us what you&apos;re building.</h1>
+          <p className="max-w-2xl leading-7 text-zinc-400">
+            Share your goals and constraints. We&apos;ll help you find a practical next step.
           </p>
         </div>
 
@@ -1167,7 +922,7 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
           {/* Form Column */}
           <div className="lg:col-span-8">
             {submittedPayload ? (
-              <div className="rounded-2xl bg-[#111115] border border-emerald-500/25 p-6 sm:p-8 space-y-6">
+              <div className="space-y-6 rounded-lg border border-emerald-500/25 bg-[#12111a] p-6 sm:p-8">
                 <div className="flex items-start gap-3">
                   <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
                     <CheckCircle2 className="w-6 h-6" />
@@ -1282,7 +1037,7 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
               <form
                 onSubmit={handleSubmit}
                 noValidate
-                className="rounded-2xl bg-[#111115] border border-white/10 p-6 sm:p-8 space-y-6"
+                className="space-y-6 rounded-lg border border-white/[0.08] bg-white/[0.025] p-6 sm:p-8"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
