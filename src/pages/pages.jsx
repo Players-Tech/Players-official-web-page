@@ -435,7 +435,7 @@ export function AboutPage({ onNavigate }) {
  */
 export function ServicesPage({ onNavigate, highlightServiceId }) {
   const [activeCategory, setActiveCategory] = useState('All');
-  const categories = ['All', 'Engineering', 'AI & Automation', 'Product Engineering'];
+  const categories = ['All', ...new Set(SERVICES_DATA.map((service) => service.category))];
 
   useEffect(() => {
     if (highlightServiceId) {
@@ -513,7 +513,9 @@ export function ServicesPage({ onNavigate, highlightServiceId }) {
                         </li>
                       ))}
                     </ul>
-                    <p className="text-xs text-zinc-500">{service.techStack.slice(0, 4).join(' · ')}</p>
+                    {service.techStack.length > 0 && (
+                      <p className="text-xs text-zinc-500">{service.techStack.slice(0, 4).join(' · ')}</p>
+                    )}
                   </div>
 
                   <div className="md:col-span-2 md:justify-self-end">
@@ -782,7 +784,7 @@ export function ContactPage({ preselectedService, onCopyEmail, onShowToast }) {
     name: '',
     email: '',
     company: '',
-    projectType: preselectedService || 'AI Applications & Agents',
+    projectType: preselectedService || 'AI Applications & Agent Development',
     budget: '$5,000 – $15,000',
     timeline: '1 – 3 Months',
     description: '',

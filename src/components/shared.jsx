@@ -624,12 +624,14 @@ export function ProjectModal({ project, onClose, onNavigate }) {
   if (!project) return null;
 
   const serviceByCategory = {
-    'AI Applications': 'AI Applications & Agents',
-    'Automation Systems': 'Workflow Automation',
-    'SaaS Products': 'SaaS Product Engineering',
-    'Developer Tools': 'Web & Custom Software',
+    'AI Applications': 'AI Applications & Agent Development',
+    'Automation Systems': 'Business Process Automation',
+    'SaaS Products': 'SaaS Product Development',
+    'Developer Tools': 'Custom Software Engineering',
+    'Custom Software': 'Custom Software Engineering',
+    'Web Applications': 'Full Stack Web Development',
   };
-  const suggestedService = serviceByCategory[project.category] || 'Web & Custom Software';
+  const suggestedService = serviceByCategory[project.category] || 'Full Stack Web Development';
 
   return (
     <div
